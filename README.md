@@ -51,6 +51,7 @@ An external, strictly **read-only** smartphone overlay companion and career RP l
 ## Requirements
 
 - **Windows 10 / 11** (Edge WebView2 Runtime is built into Windows 10/11)
+- **Display:** Fullscreen, Borderless, Windowed, or Triple-Screen monitor *(native VR headset overlay is not yet supported in v0.1.0; VR users can try pinning `start_browser_only.bat` via OpenKneeboard / OVR Toolkit — untested)*
 - **Python 3.10 or newer** — download from [python.org](https://www.python.org/downloads/) and check **"Add python.exe to PATH"**
 - **Assetto Corsa EVO (0.10+)**
 
