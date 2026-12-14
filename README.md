@@ -30,8 +30,8 @@ An external, strictly **read-only** smartphone overlay companion and career RP l
 - Tap any vehicle for full reference specs (HP, torque, weight, power-to-weight, drivetrain, gearbox, editable Performance Index, and per-car km/ticket stats).
 - Buy, trade in (70% resale), or visit an in-game ACE garage to swap into your owned vehicles.
 
-### Courier Jobs & Passenger Rides
-- **Courier Contracts:** Short, Mid, Long, and Express deliveries across Eifel POIs with clean-delivery, time, and escalating **Clean-Driving Streak** bonuses (`+5%` per consecutive clean job/ride up to `+25%`).
+### Courier & Passenger Rides
+- **Courier:** Short, Mid, Long, and Express deliveries across Eifel POIs with clean-delivery, time, and escalating **Clean-Driving Streak** bonuses (`+5%` per consecutive clean courier run/ride up to `+25%`).
 - **Passenger Rides:** Chill Scenic, Business VIP, and Thrill Seeker passengers with live G-force / speed satisfaction meters, star ratings, off-road/wrong-way passenger reactions, and a 20-minute in-game refresh cooldown.
 
 ### Nordschleife BTG License & NurbTaxi

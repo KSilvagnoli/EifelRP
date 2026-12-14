@@ -23,7 +23,7 @@ import urllib.error
 import urllib.request
 
 TILEJSON_URL = "https://tiles.openfreemap.org/planet"
-USER_AGENT = "EifelRP/0.1.0 (local read-only Assetto Corsa EVO companion)"
+USER_AGENT = "EifelRP/0.1.0 (+https://github.com/stralec/EifelRP)"
 
 # Wide ~490 km² coverage around Nürburgring & Eifel so even zoomed-out portrait
 # views show seamless roads, forests, and villages with no abrupt map cutoff.
