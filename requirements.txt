@@ -1,0 +1,3 @@
+# Optional for browser-only mode (backend/server.py is pure stdlib).
+# Required for the native Windows Edge WebView2 Smartphone Overlay (backend/overlay.py).
+pywebview>=5.0

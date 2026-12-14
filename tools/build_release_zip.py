@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""
+EifelRP — Clean Public Release ZIP Packager
+===========================================
+Builds a verified, portable ZIP archive inside `dist/` ready for OverTake.gg
+or GitHub Releases. Automatically:
+  - Excludes personal saves, SQLite DBs/WALs, Phase 0 logs, map caches, and __pycache__
+  - Compiles every Python module before packaging
+  - Scans every included text file to block accidental personal path/username leaks
+  - Wraps files cleanly under a single `EifelRP/` root folder inside the ZIP
+
+Usage:
+    python tools/build_release_zip.py
+    python tools/build_release_zip.py --version v0.1.0
+"""
+
+from __future__ import annotations
+
+import argparse
+import fnmatch
+import hashlib
+from pathlib import Path
+import py_compile
+import sys
+import zipfile
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+# Always excluded regardless of .gitignore edits
+HARD_EXCLUDED_DIRS = {".git", "__pycache__", ".venv", "venv", "env", "dist", "build", ".vscode", ".idea"}
+HARD_EXCLUDED_REL = {
+    "data/pois.json",
+    "data/eifel_vectors.json",
+    "data/phase0_file_report.txt",
+    "data/phase0_snapshots.jsonl",
+}
+HARD_EXCLUDED_EXTS = {".db", ".db-wal", ".db-shm", ".db-journal", ".sqlite", ".sqlite3", ".pyc", ".pyo", ".zip", ".log"}
+FORBIDDEN_STRINGS = ("C:\\Users\\", "C:/Users/", "Saved Games\\ACE\\MoTec", "Saved Games/ACE/MoTec")
+
+
+def _load_gitignore(repo: Path) -> list[str]:
+    gi = repo / ".gitignore"
+    if not gi.is_file():
+        return []
+    return [
+        ln.strip()
+        for ln in gi.read_text(encoding="utf-8").splitlines()
+        if ln.strip() and not ln.strip().startswith("#")
+    ]
+
+
+def _is_ignored(rel: str, patterns: list[str]) -> bool:
+    parts = rel.split("/")
+    if any(p in HARD_EXCLUDED_DIRS for p in parts[:-1]):
+        return True
+    if rel in HARD_EXCLUDED_REL:
+        return True
+    name_low = parts[-1].lower()
+    if any(name_low.endswith(ext) for ext in HARD_EXCLUDED_EXTS):
+        return True
+
+    ignored = False
+    for pat in patterns:
+        neg = pat.startswith("!")
+        p = pat[1:] if neg else pat
+        if p.endswith("/"):
+            matched = p[:-1] in parts[:-1]
+        elif "/" in p:
+            matched = fnmatch.fnmatch(rel, p)
+        else:
+            matched = fnmatch.fnmatch(parts[-1], p)
+        if matched:
+            ignored = not neg
+    return ignored
+
+
+def build_release_zip(version: str = "v0.1.0", out_dir: Path | None = None) -> Path:
+    ver = version.strip()
+    if not ver:
+        ver = "v0.1.0"
+    patterns = _load_gitignore(REPO_ROOT)
+
+    files: list[tuple[Path, str]] = []
+    for fp in sorted(REPO_ROOT.rglob("*")):
+        if fp.is_dir():
+            continue
+        rel = fp.relative_to(REPO_ROOT).as_posix()
+        if _is_ignored(rel, patterns):
+            continue
+        files.append((fp, rel))
+
+    if not files:
+        raise RuntimeError("No release files matched.")
+
+    # Pre-flight verification: compile all Python modules + scan for personal paths
+    py_count = 0
+    for fp, rel in files:
+        if fp.suffix == ".py":
+            py_compile.compile(str(fp), doraise=True)
+            py_count += 1
+        text = fp.read_text(encoding="utf-8", errors="ignore")
+        low = text.lower()
+        for bad in FORBIDDEN_STRINGS:
+            if bad.lower() in low and rel != "tools/build_release_zip.py":
+                raise RuntimeError(f"Blocked release: forbidden string '{bad}' found in {rel}")
+
+    target_dir = out_dir or (REPO_ROOT / "dist")
+    target_dir.mkdir(parents=True, exist_ok=True)
+    zip_name = f"eifelrp-{ver}.zip"
+    zip_path = target_dir / zip_name
+
+    with zipfile.ZipFile(zip_path, mode="w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        for fp, rel in files:
+            arcname = f"EifelRP/{rel}"
+            zf.write(fp, arcname=arcname)
+
+    sha256 = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+    size_kb = zip_path.stat().st_size / 1024.0
+    print(f"[OK] Built release archive: {zip_path}")
+    print(f"     Files   : {len(files)} ({py_count} Python modules compiled & verified)")
+    print(f"     Size    : {size_kb:.1f} KB")
+    print(f"     SHA-256 : {sha256}")
+    return zip_path
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Package a clean EifelRP release ZIP.")
+    parser.add_argument("--version", default="v0.1.0", help="Version tag for the archive filename (default: v0.1.0)")
+    args = parser.parse_args()
+    build_release_zip(version=args.version)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

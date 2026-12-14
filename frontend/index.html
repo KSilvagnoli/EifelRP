@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EifelRP — Live Radar &amp; Map Dashboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Live Telemetry Bar (hidden in ?overlay=1) -->
+    <header class="topbar" id="topbar">
+      <div class="brand">
+        <span class="brand-dot" id="status-dot"></span>
+        <div>
+          <div class="brand-title">EIFELRP <span class="phase-badge">LIVE</span></div>
+          <div class="brand-sub" id="status-text">Connecting to backend…</div>
+        </div>
+      </div>
+
+      <div class="hud-strip" id="hud-strip">
+        <div class="hud-cell hud-speed">
+          <span class="hud-val" id="hud-speed">0</span>
+          <span class="hud-lbl">KM/H</span>
+        </div>
+        <div class="hud-cell hud-gear">
+          <span class="hud-val" id="hud-gear">N</span>
+          <span class="hud-lbl">GEAR</span>
+        </div>
+        <div class="hud-cell hud-rpm">
+          <div class="hud-row">
+            <span class="hud-val-sm" id="hud-rpm">0</span>
+            <span class="hud-lbl">RPM</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill rpm-fill" id="hud-rpm-bar"></div></div>
+        </div>
+        <div class="hud-cell hud-fuel">
+          <div class="hud-row">
+            <span class="hud-val-sm" id="hud-fuel">-- L</span>
+            <span class="hud-lbl" id="hud-fuel-pct">--%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill fuel-fill" id="hud-fuel-bar"></div></div>
+        </div>
+        <div class="hud-cell hud-meta">
+          <div class="hud-car" id="hud-car">Waiting for ACE 0.10…</div>
+          <div class="hud-subrow">
+            <span id="hud-track">Eifel</span>
+            <span>·</span>
+            <span id="hud-clock">--:--:--</span>
+            <span class="hb-pill" id="hud-hb">HB</span>
+          </div>
+        </div>
+        <div class="hud-cell hud-coords">
+          <div class="coords-val" id="hud-coords">X 0.0 · Z 0.0</div>
+          <div class="hud-lbl" id="hud-elev">ELEV 0.0 m · HDG 0°</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <a class="bank-pill" id="topbar-bank-pill" href="/phone.html" title="EifelBank balance — open EifelOS Phone for ledger &amp; tickets">€5,000.00</a>
+        <a class="btn btn-ghost" href="/phone.html" title="Open the EifelOS smartphone overlay preview in browser">Phone View</a>
+        <a class="btn btn-ghost" href="/?overlay=1" title="Switch to transparent compact radar overlay">Overlay Mode</a>
+      </div>
+    </header>
+
+    <!-- Main Workspace: Radar + Modular Right Sidebar -->
+    <main class="workspace">
+      <section class="radar-stage" id="radar-stage">
+        <canvas id="radar-canvas"></canvas>
+
+        <!-- Proximity / Zone Banner -->
+        <div class="proximity-banner hidden" id="proximity-banner">
+          <span class="prox-dot" id="prox-dot"></span>
+          <span class="prox-name" id="prox-name">Nearest POI</span>
+          <span class="prox-dist" id="prox-dist">0 m</span>
+        </div>
+
+        <!-- Compact Overlay Telemetry Pill (visible only in ?overlay=1) -->
+        <div class="overlay-pill" id="overlay-pill">
+          <div class="ov-row">
+            <span class="ov-speed" id="ov-speed">0</span>
+            <span class="ov-unit">km/h</span>
+            <span class="ov-gear" id="ov-gear">N</span>
+            <span class="ov-sep">|</span>
+            <span class="ov-fuel" id="ov-fuel">-- L</span>
+            <span class="ov-hb hidden" id="ov-hb">HB</span>
+          </div>
+          <div class="ov-sub">
+            <span id="ov-nearest">No POIs yet</span>
+            <a href="/" class="ov-exit" title="Return to full dashboard">Full</a>
+          </div>
+        </div>
+
+        <!-- Radar Controls -->
+        <div class="radar-controls">
+          <button class="btn btn-chip btn-my-car active" id="btn-follow" title="Jump straight to your live car position in ACE (Space)">⌖ My Car</button>
+          <button class="btn btn-chip" id="btn-heading-up" title="Toggle North-Up (upright map) vs Heading-Up (rotates with car)">North-Up</button>
+          <button class="btn btn-chip" id="btn-zoom-in" title="Zoom in">+</button>
+          <button class="btn btn-chip" id="btn-zoom-out" title="Zoom out">−</button>
+          <select class="btn btn-chip select-chip" id="map-style-select" title="Eifel map visual style">
+            <option value="evo" selected>World</option>
+            <option value="satellite">Satellite</option>
+          </select>
+          <button class="btn btn-chip" id="btn-clear-trail" title="Clear saved road breadcrumbs">Clear Trail</button>
+          <button class="btn btn-chip btn-poi-drawer" id="btn-toggle-sidebar" title="Show or hide POI pinning panel">POIs</button>
+        </div>
+
+        <!-- Subtle loading badge shown only during the one-time OSM vector map fetch -->
+        <div class="vector-loading hidden" id="vector-loading">
+          Downloading Eifel roads &amp; buildings (one-time cache)…
+        </div>
+
+        <!-- Scale & Breadcrumb Counter -->
+        <div class="radar-footer">
+          <div class="scale-box">
+            <div class="scale-bar" id="scale-bar"></div>
+            <div class="scale-row">
+              <span id="scale-label">200 m</span>
+              <span class="map-attrib" id="map-attrib">© OpenStreetMap contributors</span>
+            </div>
+          </div>
+          <div class="trail-stat" id="trail-stat">0 pts · 0 POIs</div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: POI Pinning & Manager (hidden in ?overlay=1) -->
+      <aside class="sidebar" id="sidebar">
+        <!-- Quick Pin Section -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Quick Pin</h2>
+            <span class="hotkey-badge" id="hotkey-badge">Global: F9</span>
+          </div>
+          <p class="panel-hint">
+            Pick a preset below, then press <strong id="hotkey-inline">F9</strong> while driving in ACE to drop a POI without alt-tabbing.
+          </p>
+
+          <div class="preset-grid" id="preset-grid">
+            <button class="preset-btn" data-cat="blitzer" data-limit="50">Blitzer 50</button>
+            <button class="preset-btn" data-cat="blitzer" data-limit="70">Blitzer 70</button>
+            <button class="preset-btn" data-cat="blitzer" data-limit="100">Blitzer 100</button>
+            <button class="preset-btn" data-cat="village" data-limit="50">Village</button>
+            <button class="preset-btn" data-cat="fuel" data-limit="">Fuel</button>
+            <button class="preset-btn" data-cat="garage" data-limit="">Garage</button>
+            <button class="preset-btn" data-cat="delivery" data-limit="">Delivery</button>
+            <button class="preset-btn active" data-cat="landmark" data-limit="">Landmark</button>
+          </div>
+
+          <div class="pin-action-row">
+            <input type="text" id="pin-name-input" class="input" placeholder="Optional name (or auto-number)…" />
+            <button class="btn btn-primary" id="btn-pin-now">Pin Now</button>
+          </div>
+        </div>
+
+        <!-- Selected POI Editor -->
+        <div class="panel hidden" id="poi-editor-panel">
+          <div class="panel-header">
+            <h2 id="editor-title">Edit POI</h2>
+            <button class="btn btn-ghost btn-xs" id="btn-close-editor">Close</button>
+          </div>
+          <form id="poi-editor-form" class="editor-form">
+            <input type="hidden" id="edit-id" />
+            <label>
+              <span>Name</span>
+              <input type="text" id="edit-name" class="input" required />
+            </label>
+            <div class="form-row-2">
+              <label>
+                <span>Category</span>
+                <select id="edit-category" class="input">
+                  <option value="blitzer">Blitzer (Speed Cam)</option>
+                  <option value="village">Village / Town</option>
+                  <option value="fuel">Fuel Station</option>
+                  <option value="garage">Garage / Shop</option>
+                  <option value="delivery">Courier Drop / Pickup</option>
+                  <option value="landmark">Landmark / Scenic</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </label>
+              <label>
+                <span>Radius (m)</span>
+                <input type="number" id="edit-radius" class="input" min="5" max="2000" step="5" />
+              </label>
+            </div>
+            <div class="form-row-2">
+              <label>
+                <span>Speed Limit (km/h)</span>
+                <input type="number" id="edit-speed-limit" class="input" min="10" max="400" step="10" placeholder="Optional" />
+              </label>
+              <label>
+                <span>Coordinates</span>
+                <input type="text" id="edit-coords-ro" class="input input-ro" readonly />
+              </label>
+            </div>
+            <label>
+              <span>Notes</span>
+              <input type="text" id="edit-notes" class="input" placeholder="e.g. Adenau entrance, northbound…" />
+            </label>
+            <div class="editor-actions">
+              <button type="submit" class="btn btn-primary">Save</button>
+              <button type="button" class="btn btn-ghost" id="btn-center-poi">Center Map</button>
+              <button type="button" class="btn btn-danger" id="btn-delete-poi">Delete</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- POI Directory -->
+        <div class="panel panel-grow">
+          <div class="panel-header">
+            <h2>Pinned POIs <span class="count-pill" id="poi-count-pill">0</span></h2>
+            <div class="poi-hdr-right">
+              <button class="btn btn-ghost btn-xs" id="btn-seed-pois" title="Restore any missing preset ACE 0.10 Eifel POIs &amp; starter Blitzers">Restore ACE</button>
+              <select id="poi-filter" class="select-sm" title="Filter POIs by category">
+                <option value="all">All Categories</option>
+                <option value="blitzer">Blitzer</option>
+                <option value="village">Village</option>
+                <option value="fuel">Fuel</option>
+                <option value="garage">Garage</option>
+                <option value="delivery">Delivery</option>
+                <option value="landmark">Landmark</option>
+                <option value="custom">Custom</option>
+              </select>
+            </div>
+          </div>
+          <div class="poi-list" id="poi-list">
+            <div class="empty-state">
+              No POIs pinned yet.<br />
+              Drive in Eifel Free Roam and press <strong>F9</strong> to pin locations.
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
