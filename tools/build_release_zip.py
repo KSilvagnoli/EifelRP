@@ -92,12 +92,18 @@ def build_release_zip(version: str = "v0.1.0", out_dir: Path | None = None) -> P
     if not files:
         raise RuntimeError("No release files matched.")
 
-    # Pre-flight verification: compile all Python modules + scan for personal paths
+    # Pre-flight verification: compile all Python modules + verify .bat encoding/CRLF + scan for personal paths
     py_count = 0
     for fp, rel in files:
         if fp.suffix == ".py":
             py_compile.compile(str(fp), doraise=True)
             py_count += 1
+        if fp.suffix.lower() in (".bat", ".cmd"):
+            raw = fp.read_bytes()
+            if any(b > 127 for b in raw):
+                raise RuntimeError(f"Blocked release: non-ASCII byte found in Windows batch file {rel}")
+            if b"\n" in raw.replace(b"\r\n", b""):
+                raise RuntimeError(f"Blocked release: Unix LF line ending found in Windows batch file {rel} (must be CRLF)")
         text = fp.read_text(encoding="utf-8", errors="ignore")
         low = text.lower()
         for bad in FORBIDDEN_STRINGS:

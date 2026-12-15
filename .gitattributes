@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Windows batch files must always use CRLF so cmd.exe parses them reliably across all locales
+*.bat text eol=crlf
+*.cmd text eol=crlf
