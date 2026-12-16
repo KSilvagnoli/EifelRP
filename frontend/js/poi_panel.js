@@ -3,6 +3,7 @@
  */
 
 import { CATEGORY_STYLE } from "./radar.js";
+import { isImperial, speedValue, fmtSpeed, fmtDist, fmtLength, lengthValue } from "./units.js";
 
 export class PoiPanelWidget {
   constructor(api) {
@@ -87,8 +88,13 @@ export class PoiPanelWidget {
       const payload = {
         name: this.elEditName.value.trim(),
         category: this.elEditCategory.value,
-        radius_m: Number(this.elEditRadius.value || 35),
-        speed_limit_kmh: this.elEditSpeedLimit.value.trim() === "" ? null : Number(this.elEditSpeedLimit.value),
+        radius_m: this._toMetric(this.elEditRadius.value, this.editShown.radius, this.editShown.radius_m, 0.3048) ?? 35,
+        speed_limit_kmh: this._toMetric(
+          this.elEditSpeedLimit.value,
+          this.editShown.limit,
+          this.editShown.speed_limit_kmh,
+          1.609344
+        ),
         notes: this.elEditNotes.value.trim(),
       };
       await this.api.updatePoi(id, payload);
@@ -156,10 +162,32 @@ export class PoiPanelWidget {
     this.elEditId.value = String(poi.id);
     this.elEditName.value = poi.name;
     this.elEditCategory.value = poi.category;
-    this.elEditRadius.value = String(poi.radius_m ?? 35);
-    this.elEditSpeedLimit.value = poi.speed_limit_kmh != null ? String(poi.speed_limit_kmh) : "";
+    this.editShown = {
+      radius_m: poi.radius_m ?? 35,
+      radius: String(lengthValue(poi.radius_m ?? 35)),
+      speed_limit_kmh: poi.speed_limit_kmh ?? null,
+      limit: poi.speed_limit_kmh != null ? String(speedValue(poi.speed_limit_kmh)) : "",
+    };
+    this.elEditRadius.value = this.editShown.radius;
+    this.elEditSpeedLimit.value = this.editShown.limit;
     this.elEditCoords.value = `${poi.x.toFixed(1)}, ${poi.y.toFixed(1)}, ${poi.z.toFixed(1)}`;
     this.elEditNotes.value = poi.notes || "";
+  }
+
+  /** A typed value back to metric. An untouched field keeps its exact stored value. */
+  _toMetric(typed, shown, stored, factor) {
+    const txt = String(typed).trim();
+    if (txt === "") return null;
+    if (txt === shown) return stored;
+    return Math.round(isImperial() ? Number(txt) * factor : Number(txt));
+  }
+
+  /** Redraw after the display units change. */
+  refreshUnits() {
+    for (const el of document.querySelectorAll("[data-limit-label]")) {
+      el.textContent = String(speedValue(el.dataset.limitLabel));
+    }
+    this.setPois(this.pois);
   }
 
   _distanceTo(poi) {
@@ -169,7 +197,7 @@ export class PoiPanelWidget {
 
   _formatDist(d) {
     if (d == null) return "--";
-    return d >= 1000 ? `${(d / 1000).toFixed(2)} km` : `${Math.round(d)} m`;
+    return fmtDist(d);
   }
 
   renderList() {
@@ -192,14 +220,14 @@ export class PoiPanelWidget {
       item.className = `poi-item${poi.id === this.selectedId ? " selected" : ""}`;
       item.dataset.id = String(poi.id);
 
-      const limText = poi.speed_limit_kmh ? ` · ${poi.speed_limit_kmh} km/h` : "";
+      const limText = poi.speed_limit_kmh ? ` · ${fmtSpeed(poi.speed_limit_kmh)}` : "";
       const d = this._distanceTo(poi);
 
       item.innerHTML = `
         <span class="poi-dot" style="background:${st.color}"></span>
         <div class="poi-info">
           <div class="poi-name"></div>
-          <div class="poi-meta">${poi.category.toUpperCase()}${limText} · r=${poi.radius_m}m</div>
+          <div class="poi-meta">${poi.category.toUpperCase()}${limText} · r=${fmtLength(poi.radius_m)}</div>
         </div>
         <div class="poi-dist" data-dist-id="${poi.id}">${this._formatDist(d)}</div>
       `;

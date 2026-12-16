@@ -13,6 +13,7 @@
 
 import { MapTileLayer, MAP_STYLES } from "./map_tiles.js";
 import { EvoVectorMap } from "./evo_vector_map.js";
+import { isImperial, speedValue, fmtSpeed, fmtDist } from "./units.js";
 
 export const CATEGORY_STYLE = {
   blitzer: { color: "#dc3545", glyph: "!", short: "BLZ" },
@@ -285,21 +286,36 @@ export class RadarWidget {
     };
   }
 
+  /** Redraw after the display units change. */
+  refreshUnits() {
+    this._updateScaleBar();
+  }
+
   _updateScaleBar() {
     if (!this.elScaleBar || !this.elScaleLabel) return;
-    const niceSteps = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000];
-    let chosen = 200;
-    for (const m of niceSteps) {
+    // Scale bar stops as [metres, label]: round figures in whichever unit is on screen
+    const niceSteps = isImperial()
+      ? [
+          ...[50, 100, 200, 500, 1000, 2000].map((ft) => [ft * 0.3048, `${ft} ft`]),
+          ...[0.5, 1, 2, 3].map((mi) => [mi * 1609.344, `${mi} mi`]),
+        ]
+      : [10, 20, 50, 100, 200, 500, 1000, 2000, 5000].map((m) => [m, m >= 1000 ? `${m / 1000} km` : `${m} m`]);
+    let [chosen, chosenLabel] = niceSteps[4];
+    for (const [m, label] of niceSteps) {
       const px = m * this.pxPerMeter;
       if (px >= 55 && px <= 145) {
         chosen = m;
+        chosenLabel = label;
         break;
       }
-      if (px < 55) chosen = m;
+      if (px < 55) {
+        chosen = m;
+        chosenLabel = label;
+      }
     }
     const barPx = Math.max(36, Math.min(160, Math.round(chosen * this.pxPerMeter)));
     this.elScaleBar.style.width = `${barPx}px`;
-    this.elScaleLabel.textContent = chosen >= 1000 ? `${chosen / 1000} km` : `${chosen} m`;
+    this.elScaleLabel.textContent = chosenLabel;
   }
 
   _updateStats() {
@@ -328,10 +344,9 @@ export class RadarWidget {
     else if (inside) this.elProxBanner.classList.add("inside");
 
     this.elProxDot.style.background = st.color;
-    const limitTag = poi.speed_limit_kmh ? ` [${poi.speed_limit_kmh} km/h]` : "";
+    const limitTag = poi.speed_limit_kmh ? ` [${fmtSpeed(poi.speed_limit_kmh)}]` : "";
     this.elProxName.textContent = `${inside ? "IN ZONE: " : ""}${poi.name}${limitTag}`;
-    this.elProxDist.textContent =
-      dist >= 1000 ? `${(dist / 1000).toFixed(2)} km` : `${Math.round(dist)} m`;
+    this.elProxDist.textContent = fmtDist(dist);
   }
 
   _loop(nowMs) {
@@ -542,7 +557,7 @@ export class RadarWidget {
       // Badge symbol or Blitzer speed number
       const badgeText =
         poi.category === "blitzer" && poi.speed_limit_kmh
-          ? String(poi.speed_limit_kmh)
+          ? String(speedValue(poi.speed_limit_kmh))
           : st.glyph;
       ctx.fillStyle = poi.category === "village" ? "#161611" : "#ffffff";
       ctx.font = `800 ${badgeText.length >= 3 ? 8 : 10}px "Segoe UI", sans-serif`;
@@ -553,7 +568,7 @@ export class RadarWidget {
       if (!isOverlay || isSelected || radPx > 12) {
         const label =
           poi.category === "blitzer" && poi.speed_limit_kmh
-            ? `${poi.name} (${poi.speed_limit_kmh})`
+            ? `${poi.name} (${speedValue(poi.speed_limit_kmh)})`
             : poi.name;
         ctx.font = `${isSelected ? "700" : "600"} 11px "Segoe UI", sans-serif`;
         ctx.textAlign = "left";

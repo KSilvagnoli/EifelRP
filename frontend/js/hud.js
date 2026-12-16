@@ -3,6 +3,8 @@
  * Updates both the full dashboard topbar and the compact overlay pill.
  */
 
+import { speedValue, fmtVolume, fmtDist, fmtLength, isImperial, volumeUnit } from "./units.js";
+
 export class HudWidget {
   constructor() {
     this.elDot = document.getElementById("status-dot");
@@ -59,22 +61,22 @@ export class HudWidget {
       this.elGear.textContent = "N";
       this.elRpm.textContent = "0";
       this.elRpmBar.style.width = "0%";
-      this.elFuel.textContent = "-- L";
+      this.elFuel.textContent = `-- ${volumeUnit()}`;
       this.elFuelPct.textContent = "--%";
       this.elFuelBar.style.width = "0%";
       this.elCar.textContent = "Waiting for ACE 0.10…";
       this.elCoords.textContent = "X 0.0 · Z 0.0";
-      this.elElev.textContent = "ELEV 0.0 m · HDG 0°";
+      this.elElev.textContent = `ELEV ${fmtLength(0, isImperial() ? 0 : 1)} · HDG 0°`;
       this.elHb.classList.remove("active");
       this.ovSpeed.textContent = "0";
       this.ovGear.textContent = "N";
-      this.ovFuel.textContent = "-- L";
+      this.ovFuel.textContent = `-- ${volumeUnit()}`;
       this.ovHb.classList.add("hidden");
       return;
     }
 
     const car = telemetry.car;
-    const speed = Math.round(car.speed_kmh || 0);
+    const speed = speedValue(car.speed_kmh);
     const gear = car.gear_label || "N";
     const rpms = car.rpms || 0;
     const maxRpm = car.max_rpm > 1000 ? car.max_rpm : 9500;
@@ -90,7 +92,7 @@ export class HudWidget {
     this.elRpm.textContent = rpms.toLocaleString();
     this.elRpmBar.style.width = `${rpmPct.toFixed(1)}%`;
 
-    this.elFuel.textContent = `${fuel.toFixed(1)} L`;
+    this.elFuel.textContent = fmtVolume(fuel);
     this.elFuelPct.textContent = `${Math.round(fuelPct)}%`;
     this.elFuelBar.style.width = `${fuelPct.toFixed(1)}%`;
 
@@ -100,18 +102,16 @@ export class HudWidget {
     this.elHb.classList.toggle("active", hbOn);
 
     this.elCoords.textContent = `X ${car.x.toFixed(1)} · Z ${car.z.toFixed(1)}`;
-    this.elElev.textContent = `ELEV ${car.y.toFixed(1)} m · HDG ${hdgDeg}°`;
+    this.elElev.textContent = `ELEV ${fmtLength(car.y, isImperial() ? 0 : 1)} · HDG ${hdgDeg}°`;
 
     // Overlay pill
     this.ovSpeed.textContent = String(speed);
     this.ovGear.textContent = gear;
-    this.ovFuel.textContent = `${fuel.toFixed(1)} L`;
+    this.ovFuel.textContent = fmtVolume(fuel);
     this.ovHb.classList.toggle("hidden", !hbOn);
 
     if (nearestPoiInfo) {
-      const distStr = nearestPoiInfo.dist >= 1000
-        ? `${(nearestPoiInfo.dist / 1000).toFixed(2)} km`
-        : `${Math.round(nearestPoiInfo.dist)} m`;
+      const distStr = fmtDist(nearestPoiInfo.dist);
       this.ovNearest.textContent = `${nearestPoiInfo.poi.name} · ${distStr}`;
     } else {
       this.ovNearest.textContent = "No POIs pinned";

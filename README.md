@@ -89,6 +89,7 @@ You can place the `EifelRP` folder **anywhere** on your PC (e.g. `C:\Games\Eifel
 | :--- | :--- |
 | **`F10`** *(customizable in Settings)* | Slide smartphone **Up / Pocket Down** (opens clickable by default; FM Radio keeps playing while pocketed) |
 | **`ALT+M`** *(customizable in Settings)* | Toggle **Driving Mode** (click-through) ↔ **Mouse Mode** (click, drag map, type search) |
+| **Settings → Units / Currency Sign** | Metric ↔ Imperial (mph, miles & feet, gallons, pounds — GPS voice included) and € ↔ $; metric and € by default |
 | **Settings → Auto-Mouse on Open** | Enabled by default for 1-key mouse use (`F10` opens clickable, `F10` again hides & restores ACE focus) |
 | **`Drag` Phone Top Bar** | Click & drag the top status bar to move the phone anywhere on screen (saves automatically; reset anytime via Settings → Screen Anchor) |
 | **`Right-Click` on Phone Map** | Set a turn-by-turn GPS waypoint anywhere on the Eifel map |

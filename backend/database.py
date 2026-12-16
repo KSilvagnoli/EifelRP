@@ -40,6 +40,8 @@ OVERLAY_HOTKEY_CHOICES: tuple[str, ...] = (
 )
 
 ALERT_SOUND_STYLES: tuple[str, ...] = ("radar", "siren", "off")
+DISPLAY_UNITS: tuple[str, ...] = ("metric", "imperial")
+DISPLAY_CURRENCIES: tuple[str, ...] = ("eur", "usd")
 
 DEFAULT_OVERLAY_CONFIG: dict[str, Any] = {
     "anchor_mode": "auto",  # auto (Bottom-Left; center third on triples), full_left, full_right, custom, monitor:N
@@ -52,6 +54,8 @@ DEFAULT_OVERLAY_CONFIG: dict[str, Any] = {
     "phone_key": "F10",
     "mouse_key": "ALT+M",
     "auto_mouse_on_open": True,
+    "units": "metric",  # display only; everything is stored and computed in metric
+    "currency": "eur",  # display sign only; amounts are not converted
     "sound_alerts": True,
     "alert_sound": "radar",
     "alert_volume": 0.75,
@@ -684,6 +688,10 @@ class EifelDatabase:
         except (TypeError, ValueError):
             cfg["text_scale"] = DEFAULT_OVERLAY_CONFIG["text_scale"]
         cfg["auto_mouse_on_open"] = bool(cfg.get("auto_mouse_on_open", True))
+        if cfg.get("units") not in DISPLAY_UNITS:
+            cfg["units"] = DEFAULT_OVERLAY_CONFIG["units"]
+        if cfg.get("currency") not in DISPLAY_CURRENCIES:
+            cfg["currency"] = DEFAULT_OVERLAY_CONFIG["currency"]
         cfg["arrow_nav"] = False
         cfg["sound_alerts"] = bool(cfg.get("sound_alerts", True))
         raw_style = str(cfg.get("alert_sound") or "").lower()
@@ -741,6 +749,14 @@ class EifelDatabase:
             cfg["arrow_nav"] = bool(updates["arrow_nav"])
         if "auto_mouse_on_open" in updates:
             cfg["auto_mouse_on_open"] = bool(updates["auto_mouse_on_open"])
+        if "units" in updates:
+            unit_name = str(updates["units"]).strip().lower()
+            if unit_name in DISPLAY_UNITS:
+                cfg["units"] = unit_name
+        if "currency" in updates:
+            currency_name = str(updates["currency"]).strip().lower()
+            if currency_name in DISPLAY_CURRENCIES:
+                cfg["currency"] = currency_name
         if "alert_sound" in updates:
             style = str(updates["alert_sound"]).strip().lower()
             if style in ALERT_SOUND_STYLES:

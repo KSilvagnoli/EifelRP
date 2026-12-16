@@ -8,6 +8,27 @@
 import { MAP_STYLES, MapTileLayer } from "./map_tiles.js";
 import { EvoVectorMap } from "./evo_vector_map.js";
 import { CATEGORY_STYLE } from "./radar.js";
+import {
+  setUnits,
+  isImperial,
+  speedValue,
+  fmtSpeed,
+  fmtDist,
+  fmtLength,
+  fmtKm,
+  volumeValue,
+  volumeUnit,
+  fmtVolume,
+  fmtFuelPrice,
+  fmtMass,
+  fmtTorque,
+  fmtPowerPerTon,
+  fmtMassPerHp,
+  unitText,
+  setCurrency,
+  currencySign,
+  moneyText,
+} from "./units.js";
 
 const params = new URLSearchParams(window.location.search);
 const isShell = params.get("shell") === "1";
@@ -33,6 +54,8 @@ const state = {
     phone_key: "F10",
     mouse_key: "ALT+M",
     auto_mouse_on_open: true,
+    units: "metric",
+    currency: "eur",
     sound_alerts: true,
     alert_sound: "radar",
     alert_volume: 0.75,
@@ -240,7 +263,7 @@ function displayPoiName(poi) {
 }
 
 function poiCategoryLabel(poi) {
-  if (poi?.category === "blitzer" && poi.speed_limit_kmh) return `Speed Camera · ${poi.speed_limit_kmh} km/h`;
+  if (poi?.category === "blitzer" && poi.speed_limit_kmh) return `Speed Camera · ${fmtSpeed(poi.speed_limit_kmh)}`;
   return (PHONE_POI_META[poi?.category] || PHONE_POI_META.custom).label;
 }
 
@@ -282,9 +305,9 @@ function triggerBlitzerFlash() {
 }
 
 function showNotif(title, message, icon = "★", durationMs = 3100, variant = "default") {
-  elNotifTitle.textContent = title;
-  elNotifMsg.textContent = message;
-  elNotifIcon.textContent = icon;
+  elNotifTitle.textContent = unitText(title);
+  elNotifMsg.textContent = unitText(message);
+  elNotifIcon.textContent = moneyText(icon);
   elNotif.classList.remove("blitzer", "warn", "clear");
   if (variant === "blitzer" || variant === "warn" || variant === "clear") {
     elNotif.classList.add(variant);
@@ -303,7 +326,7 @@ function showNotif(title, message, icon = "★", durationMs = 3100, variant = "d
 function formatEur(val, decimals = 2) {
   const n = Number(val) || 0;
   const sign = n < 0 ? "-" : "";
-  return `${sign}€${Math.abs(n).toLocaleString("en-US", {
+  return `${sign}${currencySign()}${Math.abs(n).toLocaleString("en-US", {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   })}`;
@@ -378,7 +401,7 @@ function renderServiceModal() {
     document.getElementById("sm-amount").textContent = formatEur(offer.cost_eur, isRepair ? 0 : 2);
     document.getElementById("sm-meta").textContent = isRepair
       ? `${Math.round(offer.damage_pts || 0)} dmg · bodywork service`
-      : `${Number(offer.current_fuel || 0).toFixed(1)} → ${Number(offer.target_fuel || offer.max_fuel || 0).toFixed(1)} L (+${Number(offer.liters || 0).toFixed(1)} L @ €${Number(offer.price_per_l || 1.89).toFixed(2)})`;
+      : `${volumeValue(offer.current_fuel)} → ${fmtVolume(offer.target_fuel || offer.max_fuel)} (+${fmtVolume(offer.liters)} @ ${fmtFuelPrice(offer.price_per_l || 1.89)})`;
     document.getElementById("sm-note").textContent = isRepair
       ? "External read-only mode: this logs & pays in EifelBank. Trigger the actual repair inside ACE."
       : "External read-only mode: this logs & pays to your setup fuel. Refuel inside ACE (app cannot write game memory).";
@@ -438,7 +461,7 @@ function renderEconomyContext() {
   if (zoneEl) {
     if (st.fuel_pump) {
       const fp = st.fuel_pump;
-      zoneEl.textContent = `⛽ ${fp.station_name} · +${Number(fp.liters || 0).toFixed(1)} L (${formatEur(fp.cost_eur, 2)})`;
+      zoneEl.textContent = `⛽ ${fp.station_name} · +${fmtVolume(fp.liters)} (${formatEur(fp.cost_eur, 2)})`;
       zoneEl.classList.remove("hidden");
     } else {
       zoneEl.classList.add("hidden");
@@ -518,7 +541,7 @@ function summarizeTransaction(tx) {
     place,
     sub: subParts.join(" · "),
     kicker,
-    icon: TX_ICON_MAP[kind] || "€",
+    icon: moneyText(TX_ICON_MAP[kind] || "€"),
   };
 }
 
@@ -582,7 +605,7 @@ function renderBankDetail() {
     s.textContent = label;
     const st = document.createElement("strong");
     if (cls) st.className = cls;
-    st.textContent = String(value);
+    st.textContent = unitText(value);
     r.append(s, st);
     rowsEl.appendChild(r);
   };
@@ -595,7 +618,7 @@ function renderBankDetail() {
   const kind = tx.kind || "other";
   const info = summarizeTransaction(tx);
   const val = Number(tx.amount || 0);
-  const detail = String(tx.detail || "").trim();
+  const detail = String(tx.detail || "").trim(); // stays metric: the patterns below parse it
 
   badge.className = `tx-badge ${kind}`;
   badge.textContent = info.icon;
@@ -608,10 +631,10 @@ function renderBankDetail() {
     const tk = findTicketForTx(tx);
     addRow("Location", tk ? cleanCameraName(tk.camera_name) : info.place);
     if (tk) {
-      addRow("Speed Limit", `${tk.speed_limit_kmh} km/h`);
-      addRow("Recorded Speed", `${Math.round(tk.speed_kmh || 0)} km/h`);
-      addRow("After Tolerance", `${Math.round(tk.effective_speed_kmh || 0)} km/h`);
-      addRow("Over Limit", `+${Math.round(tk.over_kmh || 0)} km/h`, "warn");
+      addRow("Speed Limit", fmtSpeed(tk.speed_limit_kmh));
+      addRow("Recorded Speed", fmtSpeed(tk.speed_kmh));
+      addRow("After Tolerance", fmtSpeed(tk.effective_speed_kmh));
+      addRow("Over Limit", `+${speedValue(tk.effective_speed_kmh) - speedValue(tk.speed_limit_kmh)} ${isImperial() ? "mph" : "km/h"}`, "warn");
       const pts = Number(tk.points || 0);
       addRow("Penalty Points", pts > 0 ? `+${pts} ${pts === 1 ? "pt" : "pts"}` : "None", pts > 0 ? "warn" : "");
     } else if (detail) {
@@ -622,9 +645,9 @@ function renderBankDetail() {
     addRow("Station", info.place);
     const fm = detail.match(RE_FUEL_DETAIL);
     if (fm) {
-      addRow("Fuel Added", `${fm[1]} L`);
+      addRow("Fuel Added", fmtVolume(fm[1]));
       if (fm[2]) addRow("Pump Taps", fm[2]);
-      if (fm[3]) addRow("Price per Liter", `€${fm[3]} / L`);
+      if (fm[3]) addRow(isImperial() ? "Price per Gallon" : "Price per Liter", fmtFuelPrice(fm[3]).replace("/", " / "));
     } else if (detail) {
       addRow("Details", detail);
     }
@@ -715,14 +738,14 @@ function renderBankSummary(feed, econ) {
   cIn.innerHTML = "<span>Total Earned</span>";
   const vIn = document.createElement("strong");
   vIn.className = "pos";
-  vIn.textContent = incTotal > 0 ? formatSignedEur(incTotal, 2) : "€0.00";
+  vIn.textContent = incTotal > 0 ? formatSignedEur(incTotal, 2) : moneyText("€0.00");
   cIn.appendChild(vIn);
 
   const cOut = document.createElement("div");
   cOut.className = "sum-split-cell";
   cOut.innerHTML = "<span>Total Spent</span>";
   const vOut = document.createElement("strong");
-  vOut.textContent = expTotal > 0 ? formatSignedEur(-expTotal, 2) : "€0.00";
+  vOut.textContent = expTotal > 0 ? formatSignedEur(-expTotal, 2) : moneyText("€0.00");
   cOut.appendChild(vOut);
 
   split.append(cIn, cOut);
@@ -754,7 +777,7 @@ function renderBankSummary(feed, econ) {
       const val = Number(item.amount || 0);
       const rv = document.createElement("span");
       rv.className = `sum-row-val${val === 0 ? " zero" : isIncome ? " pos" : ""}`;
-      rv.textContent = val === 0 ? "€0" : formatSignedEur(isIncome ? val : -val);
+      rv.textContent = val === 0 ? moneyText("€0") : formatSignedEur(isIncome ? val : -val);
       r.append(left, rv);
       grp.appendChild(r);
     }
@@ -776,7 +799,7 @@ function renderBankSummary(feed, econ) {
       meta = `${cnt} ${cnt === 1 ? "ticket" : "tickets"}${pts > 0 ? ` · ${pts} ${pts === 1 ? "pt" : "pts"}` : ""}`;
     } else if (exp.key === "fuel") {
       const cnt = Number(exp.count || 0);
-      meta = `${Number(exp.liters || 0).toFixed(1)} L · ${cnt} ${cnt === 1 ? "stop" : "stops"}`;
+      meta = `${fmtVolume(exp.liters)} · ${cnt} ${cnt === 1 ? "stop" : "stops"}`;
     } else if (exp.count > 0) {
       meta = `${exp.count} ${exp.count === 1 ? "charge" : "charges"}`;
     }
@@ -801,7 +824,7 @@ function renderVehicleRecord() {
       : null;
 
   if (!rawModel) {
-    kmEl.textContent = "0.0 km";
+    kmEl.textContent = fmtKm(0);
     jobsEl.textContent = "No active car";
     tkEl.textContent = "0";
     tkEl.classList.remove("warn");
@@ -810,12 +833,12 @@ function renderVehicleRecord() {
   }
 
   if (ownedCar) {
-    kmEl.textContent = `${Number(ownedCar.km_driven || 0).toFixed(1)} km`;
+    kmEl.textContent = fmtKm(ownedCar.km_driven);
     const jc = Number(ownedCar.jobs_completed || 0);
     jobsEl.textContent = `${jc} ${jc === 1 ? "job" : "jobs"} completed`;
   } else {
     const sessKm = Number(t?.car?.distance_km || 0);
-    kmEl.textContent = `${sessKm.toFixed(1)} km`;
+    kmEl.textContent = fmtKm(sessKm);
     jobsEl.textContent = "Session · unowned";
   }
 
@@ -1116,7 +1139,7 @@ function buildSpecLine(item) {
   const left = document.createElement("span");
   const parts = [];
   if (item?.power_hp != null) parts.push(`${item.power_hp} hp`);
-  if (item?.weight_kg != null) parts.push(`${Number(item.weight_kg).toLocaleString("en-US")} kg`);
+  if (item?.weight_kg != null) parts.push(fmtMass(item.weight_kg));
   if (item?.drivetrain) parts.push(item.drivetrain);
   left.textContent = parts.length ? parts.join(" · ") : "Custom vehicle";
   const chev = document.createElement("span");
@@ -1232,11 +1255,11 @@ function renderCarDetail() {
   clearBtn.classList.toggle("hidden", !verified);
 
   document.getElementById("gd-hp").textContent = item.power_hp != null ? `${item.power_hp} hp` : "--";
-  document.getElementById("gd-tq").textContent = item.torque_nm != null ? `${item.torque_nm} Nm` : "--";
+  document.getElementById("gd-tq").textContent = item.torque_nm != null ? fmtTorque(item.torque_nm) : "--";
   document.getElementById("gd-wt").textContent =
-    item.weight_kg != null ? `${Number(item.weight_kg).toLocaleString("en-US")} kg` : "--";
-  document.getElementById("gd-pw").textContent = item.hp_per_ton != null ? `${item.hp_per_ton} hp/t` : "--";
-  document.getElementById("gd-kp").textContent = item.kg_per_hp != null ? `${Number(item.kg_per_hp).toFixed(1)} kg/hp` : "";
+    item.weight_kg != null ? fmtMass(item.weight_kg) : "--";
+  document.getElementById("gd-pw").textContent = item.hp_per_ton != null ? fmtPowerPerTon(item.hp_per_ton) : "--";
+  document.getElementById("gd-kp").textContent = item.kg_per_hp != null ? fmtMassPerHp(item.kg_per_hp) : "";
   document.getElementById("gd-drv").textContent = item.drivetrain || "--";
   document.getElementById("gd-gbx").textContent = item.gearbox || "--";
 
@@ -1266,12 +1289,12 @@ function renderCarDetail() {
       ownedEntry.is_starter ? "Free starter" : formatEur(ownedEntry.purchase_price || 0, 0),
       ownedEntry.is_starter ? "pos" : ""
     );
-    addRow("Trade-In (70%)", resale > 0 ? formatEur(resale, 0) : "€0 (starter)");
+    addRow("Trade-In (70%)", resale > 0 ? formatEur(resale, 0) : moneyText("€0 (starter)"));
     const jobs = Number(ownedEntry.jobs_completed || 0);
-    addRow("Career Stats", `${Number(ownedEntry.km_driven || 0).toFixed(1)} km · ${jobs} ${jobs === 1 ? "job" : "jobs"}`);
+    addRow("Career Stats", `${fmtKm(ownedEntry.km_driven)} · ${jobs} ${jobs === 1 ? "job" : "jobs"}`);
   } else {
     addRow("Dealer Price", isFree ? "FREE" : formatEur(price, 0), isFree ? "pos" : "gold");
-    addRow("Trade-In (70%)", isFree ? "€0 (starter)" : formatEur(resale, 0));
+    addRow("Trade-In (70%)", isFree ? moneyText("€0 (starter)") : formatEur(resale, 0));
     if (!isFree && bal < price) {
       addRow("Shortfall", `Need ${formatEur(price - bal, 0)} more`, "warn");
     }
@@ -1464,7 +1487,7 @@ function renderGarage() {
         const armed = state.garageArmedKey === armKey;
         const btn = document.createElement("button");
         btn.className = `gcc-tbtn nav-item${armed ? " armed" : isFree ? " free" : ""}${!canAfford ? " unaffordable" : ""}`;
-        btn.textContent = armed ? "OK?" : `${t.code}\n${isFree ? "FREE" : `€${Math.round(price / 1000)}k`}`;
+        btn.textContent = armed ? "OK?" : `${t.code}\n${isFree ? "FREE" : `${currencySign()}${Math.round(price / 1000)}k`}`;
         btn.style.whiteSpace = "pre-line";
         btn.addEventListener("click", () => {
           if (!canAfford) {
@@ -1488,7 +1511,7 @@ function renderGarage() {
     if (needsStarter) {
       const intro = document.createElement("div");
       intro.className = "gar-starter-intro";
-      intro.innerHTML = "<strong>Pick Your Free Starter</strong><p>Claim 1 Tier 1 car for €0 to start career contracts and keep your €5,000 bankroll. Visit a Garage in ACE to change cars.</p>";
+      intro.innerHTML = moneyText("<strong>Pick Your Free Starter</strong><p>Claim 1 Tier 1 car for €0 to start career contracts and keep your €5,000 bankroll. Visit a Garage in ACE to change cars.</p>");
       feed.appendChild(intro);
       const starters = catalog.filter((c) => c.tier === "starter");
       if (!starters.length) {
@@ -1546,7 +1569,7 @@ function renderGarage() {
       const stat = document.createElement("span");
       stat.className = "gar-stat";
       const jobs = Number(car.jobs_completed || 0);
-      stat.textContent = `${Number(car.km_driven || 0).toFixed(1)} km · ${jobs} ${jobs === 1 ? "job" : "jobs"}`;
+      stat.textContent = `${fmtKm(car.km_driven)} · ${jobs} ${jobs === 1 ? "job" : "jobs"}`;
 
       const btns = document.createElement("div");
       btns.className = "gar-btns";
@@ -1870,7 +1893,7 @@ function renderInspectCard() {
   const meta = PHONE_POI_META[poi.category] || PHONE_POI_META.custom;
   const badge = document.getElementById("mic-badge");
   badge.style.background = meta.color;
-  badge.textContent = poi.category === "blitzer" && poi.speed_limit_kmh ? String(poi.speed_limit_kmh) : meta.glyph;
+  badge.textContent = poi.category === "blitzer" && poi.speed_limit_kmh ? String(speedValue(poi.speed_limit_kmh)) : meta.glyph;
   document.getElementById("mic-title").textContent = displayPoiName(poi);
   const car = state.telemetry?.connected ? state.telemetry.car : null;
   const dStr = car ? ` · ${formatDist(Math.hypot(poi.x - car.x, poi.z - car.z))}` : "";
@@ -2535,11 +2558,11 @@ function renderNordschleifeLive() {
     examBanner.classList.toggle("hidden", !showExam);
     if (showExam) {
       if (nl.awaiting_consecutive) {
-        examMsg.textContent = `Exam active · keep going for next lap (€${fee}) or park at Diner to exit.`;
+        examMsg.textContent = `Exam active · keep going for next lap (${currencySign()}${fee}) or park at Diner to exit.`;
       } else if (nl.armed) {
-        examMsg.textContent = `Exam lap paid (€${fee}) · stay off the barriers to pass.`;
+        examMsg.textContent = `Exam lap paid (${currencySign()}${fee}) · stay off the barriers to pass.`;
       } else {
-        examMsg.textContent = `Exam ticket paid (€${fee}) · cross Antoniusbuche Bridge to start.`;
+        examMsg.textContent = `Exam ticket paid (${currencySign()}${fee}) · cross Antoniusbuche Bridge to start.`;
       }
     }
   }
@@ -2597,7 +2620,7 @@ function renderTaxi() {
       const maxTot = Number(nord.rules?.max_total_damage || 120);
       rules.textContent = unlocked
         ? `Qualified for high-payout BTG laps. Keep lap dmg <${maxNew} (total <${maxTot}) with no reset.`
-        : `Pull up to the Touristenfahrten toll gates (€${fee}/lap; consecutive laps auto-bill until exit or ${req}/${req}). Max ${maxNew} new / ${maxTot} total dmg, no reset.`;
+        : `Pull up to the Touristenfahrten toll gates (${currencySign()}${fee}/lap; consecutive laps auto-bill until exit or ${req}/${req}). Max ${maxNew} new / ${maxTot} total dmg, no reset.`;
     }
     const pips = document.getElementById("txl-pips");
     if (pips) {
@@ -2785,15 +2808,15 @@ function renderTaxi() {
 
     const quote = document.createElement("div");
     quote.className = "rc-quote";
-    quote.textContent = `“${o.passenger_quote || o.passenger_brief || ""}”`;
+    quote.textContent = moneyText(`“${o.passenger_quote || o.passenger_brief || ""}”`);
 
     const foot = document.createElement("div");
     foot.className = "jc-foot";
     const meta = document.createElement("span");
-    const metaParts = ["19.1 km BTG"];
+    const metaParts = [`${fmtKm(19.1)} BTG`];
     if (o.max_new_damage && Number(o.max_new_damage) < 100) metaParts.push(`Max ${Math.round(o.max_new_damage)} dmg`);
     if (o.max_off_tracks != null) metaParts.push(`<${o.max_off_tracks} off-tracks`);
-    meta.textContent = metaParts.length > 1 ? metaParts.join(" · ") : "19.1 km BTG · Devil's Diner loop";
+    meta.textContent = metaParts.length > 1 ? metaParts.join(" · ") : `${fmtKm(19.1)} BTG · Devil's Diner loop`;
     const cta = document.createElement("span");
     cta.className = "jc-cta";
     cta.textContent = !unlocked ? `🔒 ${Math.min(valid, req)}/${req} Laps` : hasOther ? "Busy" : lockReason ? "Locked" : "Accept ›";
@@ -2880,7 +2903,7 @@ function renderContractLive() {
     }
     const qEl = document.getElementById("ta-quote");
     const mood = cl?.mood_text || active.mood_text || active.passenger_quote || "";
-    if (qEl && mood) qEl.textContent = `“${mood}”`;
+    if (qEl && mood) qEl.textContent = moneyText(`“${mood}”`);
     const secEl = document.getElementById("ta-sector-lbl");
     const clkEl = document.getElementById("ta-clock-lbl");
     const gateEl = document.getElementById("ta-gate-lbl");
@@ -2901,10 +2924,10 @@ function renderContractLive() {
     const distEl = document.getElementById("ta-dist-chip");
     if (distEl) {
       distEl.textContent = isLap
-        ? "19.1 km BTG"
+        ? `${fmtKm(19.1)} BTG`
         : cl?.in_zone
         ? isDrop ? "IN DROP ZONE" : "IN PICKUP ZONE"
-        : cl ? formatDist(cl.distance_m) : "19.1 km BTG";
+        : cl ? formatDist(cl.distance_m) : `${fmtKm(19.1)} BTG`;
     }
     const estTip = round10(Number(active.clean_bonus_eur || 0) * (sat / 100));
     const tipEl = document.getElementById("ta-tip-chip");
@@ -2964,7 +2987,7 @@ function renderContractLive() {
     }
     const qEl = document.getElementById("ra-quote");
     const mood = cl?.mood_text || active.mood_text || active.passenger_quote || "";
-    if (qEl && mood) qEl.textContent = `“${mood}”`;
+    if (qEl && mood) qEl.textContent = moneyText(`“${mood}”`);
     const distEl = document.getElementById("ra-dist-chip");
     if (distEl) {
       distEl.textContent = cl
@@ -2973,7 +2996,7 @@ function renderContractLive() {
             ? "IN DROP ZONE"
             : "IN PICKUP ZONE"
           : formatDist(cl.distance_m)
-        : `${Number(active.distance_km || 0).toFixed(1)} km`;
+        : fmtKm(active.distance_km);
     }
     const estTip = round10(Number(active.clean_bonus_eur || 0) * (sat / 100));
     const tipEl = document.getElementById("ra-tip-chip");
@@ -3017,7 +3040,7 @@ function renderContractLive() {
           ? "IN DROP ZONE"
           : "IN PICKUP ZONE"
         : formatDist(cl.distance_m)
-      : `${Number(active.distance_km || 0).toFixed(1)} km`;
+      : fmtKm(active.distance_km);
   }
   const clean = cl ? Boolean(cl.clean) : active.clean !== false;
   const cleanEl = document.getElementById("ja-clean-chip");
@@ -3102,7 +3125,7 @@ function renderContracts() {
     const hist = data.history || [];
     if (sumEl) {
       if (stats.completed > 0) {
-        sumEl.textContent = `${stats.completed} runs · ${Number(stats.total_km || 0).toFixed(1)} km · +${formatEur(stats.earned, 0)}`;
+        sumEl.textContent = `${stats.completed} runs · ${fmtKm(stats.total_km)} · +${formatEur(stats.earned, 0)}`;
         sumEl.classList.remove("hidden");
       } else {
         sumEl.classList.add("hidden");
@@ -3127,7 +3150,7 @@ function renderContracts() {
       title.textContent = h.cargo;
       const sub = document.createElement("div");
       sub.className = "tx-sub";
-      const flags = [`${Number(h.distance_km).toFixed(1)} km`];
+      const flags = [fmtKm(h.distance_km)];
       if (h.clean) flags.push("clean");
       if (h.on_time) flags.push("express");
       sub.textContent = `${h.dropoff_name} · ${flags.join(" · ")}`;
@@ -3214,8 +3237,8 @@ function renderContracts() {
     const foot = document.createElement("div");
     foot.className = "jc-foot";
     const meta = document.createElement("span");
-    const appTxt = o.has_approach ? ` · ${Number(o.approach_km || 0).toFixed(1)} km away` : "";
-    meta.textContent = `${Number(o.distance_km || 0).toFixed(1)} km road${appTxt}`;
+    const appTxt = o.has_approach ? ` · ${fmtKm(o.approach_km)} away` : "";
+    meta.textContent = `${fmtKm(o.distance_km)} road${appTxt}`;
     const cta = document.createElement("span");
     cta.className = "jc-cta";
     cta.textContent = jobAllowed ? "Accept ›" : "Locked";
@@ -3266,7 +3289,7 @@ function renderQuestLive() {
   document.getElementById("qa-pay").textContent = formatEur(aq.payout_eur || 0, 0);
   document.getElementById("qa-title").textContent = aq.title || "Special Quest";
   document.getElementById("qa-sub").textContent = `${aq.contact_name || "Contact"} · ${aq.subtitle || ""}`;
-  document.getElementById("qa-brief").textContent = aq.brief || "";
+  document.getElementById("qa-brief").textContent = unitText(aq.brief || "");
 
   if (isBtg) {
     const nl = state.nordschleife?.live || {};
@@ -3328,7 +3351,7 @@ function buildQuestOfferCard(q) {
 
   const brief = document.createElement("div");
   brief.className = "mqc-brief";
-  brief.textContent = q.brief || q.subtitle || "";
+  brief.textContent = unitText(q.brief || q.subtitle || "");
 
   const chips = document.createElement("div");
   chips.className = "mqc-chips";
@@ -3500,7 +3523,7 @@ function renderMessages() {
 
       const prev = document.createElement("div");
       prev.className = "msg-row-preview";
-      prev.textContent = c.last_body || "No messages yet.";
+      prev.textContent = unitText(c.last_body || "No messages yet.");
 
       body.append(top, role, prev);
       row.append(av, body);
@@ -3529,7 +3552,7 @@ function renderMessages() {
     const bub = document.createElement("div");
     bub.className = `msg-bubble${m.read ? "" : " unread"}`;
     const p = document.createElement("div");
-    p.textContent = m.body;
+    p.textContent = unitText(m.body);
     const meta = document.createElement("div");
     meta.className = "msg-bubble-meta";
     meta.textContent = m.game_clock ? `${selContact.name.split(" ")[0]} · ${m.game_clock.slice(0, 5)}` : selContact.name;
@@ -3606,7 +3629,7 @@ function renderRides() {
     const hist = data.ride_history || [];
     if (sumEl) {
       if (doneCnt > 0) {
-        sumEl.textContent = `${doneCnt} ${doneCnt === 1 ? "ride" : "rides"} · ${Number(stats.total_km || 0).toFixed(1)} km · +${formatEur(stats.earned, 0)}`;
+        sumEl.textContent = `${doneCnt} ${doneCnt === 1 ? "ride" : "rides"} · ${fmtKm(stats.total_km)} · +${formatEur(stats.earned, 0)}`;
         sumEl.classList.remove("hidden");
       } else {
         sumEl.classList.add("hidden");
@@ -3629,7 +3652,7 @@ function renderRides() {
       title.textContent = h.cargo;
       const sub = document.createElement("div");
       sub.className = "tx-sub";
-      sub.textContent = `${h.dropoff_name} · ${Number(h.distance_km).toFixed(1)} km`;
+      sub.textContent = `${h.dropoff_name} · ${fmtKm(h.distance_km)}`;
       body.append(title, sub);
       const amt = document.createElement("div");
       amt.className = "tx-amt pos";
@@ -3698,7 +3721,7 @@ function renderRides() {
 
     const quote = document.createElement("div");
     quote.className = "rc-quote";
-    quote.textContent = `“${o.passenger_quote || o.passenger_brief || ""}”`;
+    quote.textContent = moneyText(`“${o.passenger_quote || o.passenger_brief || ""}”`);
 
     const stops = document.createElement("div");
     stops.className = "jc-stops";
@@ -3717,8 +3740,8 @@ function renderRides() {
     const foot = document.createElement("div");
     foot.className = "jc-foot";
     const meta = document.createElement("span");
-    const appTxt = o.has_approach ? ` · ${Number(o.approach_km || 0).toFixed(1)} km away` : "";
-    meta.textContent = `${Number(o.distance_km || 0).toFixed(1)} km road${appTxt}`;
+    const appTxt = o.has_approach ? ` · ${fmtKm(o.approach_km)} away` : "";
+    meta.textContent = `${fmtKm(o.distance_km)} road${appTxt}`;
     const cta = document.createElement("span");
     cta.className = "jc-cta";
     cta.textContent = hasOther ? "Busy" : lockReason ? "Locked" : "Accept ›";
@@ -3962,7 +3985,7 @@ function renderPlacesList() {
     const ic = document.createElement("i");
     ic.className = `leg-ic ${poi.category === "blitzer" ? "blz" : ""}`;
     if (poi.category !== "blitzer") ic.style.background = meta.color;
-    ic.textContent = poi.category === "blitzer" && poi.speed_limit_kmh ? String(poi.speed_limit_kmh) : meta.glyph;
+    ic.textContent = poi.category === "blitzer" && poi.speed_limit_kmh ? String(speedValue(poi.speed_limit_kmh)) : meta.glyph;
 
     const body = document.createElement("div");
     body.className = "ps-row-body";
@@ -4286,7 +4309,7 @@ function drawPhoneMap() {
       mapCtx.font = `900 ${(7.8 * blitzerScale).toFixed(1)}px Segoe UI, sans-serif`;
       mapCtx.textAlign = "center";
       mapCtx.textBaseline = "middle";
-      mapCtx.fillText(poi.speed_limit_kmh ? String(poi.speed_limit_kmh) : "!", sp.x, sp.y - 9.8);
+      mapCtx.fillText(poi.speed_limit_kmh ? String(speedValue(poi.speed_limit_kmh)) : "!", sp.x, sp.y - 9.8);
     } else {
       const sz = isSel || isWp ? 22 : 19;
       const half = sz / 2;
@@ -4867,6 +4890,10 @@ function updateSettingsUI() {
   document.getElementById("set-automouse-val").textContent = c.auto_mouse_on_open !== false ? "ON" : "OFF";
   const effAlertStyle = c.sound_alerts === false ? "off" : c.alert_sound || "radar";
   const soundLbl = ALERT_SOUND_LABELS[effAlertStyle] || ALERT_SOUND_LABELS.radar;
+  const unitsVal = document.getElementById("set-units-val");
+  if (unitsVal) unitsVal.textContent = c.units === "imperial" ? "Imperial (US)" : "Metric";
+  const currencyVal = document.getElementById("set-currency-val");
+  if (currencyVal) currencyVal.textContent = c.currency === "usd" ? "Dollar ($)" : "Euro (€)";
   const alertEl = document.getElementById("set-alert-sound-val");
   if (alertEl) alertEl.textContent = soundLbl;
   const alertVolPct = Math.round(Number(c.alert_volume ?? 0.75) * 100);
@@ -5044,14 +5071,14 @@ function renderDriverProfile() {
   const barEl = document.getElementById("prof-rank-bar");
   if (barEl) barEl.style.width = `${pct}%`;
   const reqEl = document.getElementById("prof-rank-req");
-  if (reqEl) reqEl.textContent = nxt ? nxt.reqText : "All career milestones reached across the Eifel.";
+  if (reqEl) reqEl.textContent = nxt ? moneyText(nxt.reqText) : "All career milestones reached across the Eifel.";
 
   const setT = (id, val) => {
     const el = document.getElementById(id);
     if (el) el.textContent = val;
   };
-  setT("prof-km", `${s.km.toFixed(1)} km`);
-  setT("prof-fuel", `${s.fuelL.toFixed(1)} L fueled`);
+  setT("prof-km", fmtKm(s.km));
+  setT("prof-fuel", `${fmtVolume(s.fuelL)} fueled`);
   setT("prof-earned", formatEur(s.earned, 0));
   setT("prof-balance", `Bal ${formatEur(s.balance, 0)}`);
   setT("prof-missions", String(s.missions));
@@ -5089,7 +5116,7 @@ function renderDriverProfile() {
       left.textContent = `${unlocked ? "✓" : "○"} ${r.emblem} ${r.title}`;
       const right = document.createElement("span");
       right.className = "prof-tier-req";
-      right.textContent = r.reqText;
+      right.textContent = moneyText(r.reqText);
       row.append(left, right);
       ladder.appendChild(row);
     }
@@ -5308,6 +5335,42 @@ async function applyKeybindChoice(chosenKey) {
 document.getElementById("set-phone-key-btn").addEventListener("click", () => openKeybindModal("phone"));
 document.getElementById("set-mouse-key-btn").addEventListener("click", () => openKeybindModal("mouse"));
 document.getElementById("kbm-cancel-btn").addEventListener("click", closeKeybindModal);
+/** Follow the saved unit and currency choice; redraw everything already on screen when it changes. */
+function syncUnits() {
+  const unitsChanged = setUnits(state.overlayCfg.units);
+  const currencyChanged = setCurrency(state.overlayCfg.currency);
+  if (!unitsChanged && !currencyChanged) return;
+  renderNearestPoiList();
+  renderEconomy();
+  renderBankDetail();
+  renderGarage();
+  renderContracts();
+  renderTaxi();
+  renderMessages();
+  renderCarPlay();
+  renderDriverProfile();
+  renderServiceModal();
+  renderInspectCard();
+  if (state.telemetry) applyTelemetry(state.telemetry);
+}
+
+document.getElementById("set-units-btn").addEventListener("click", async () => {
+  const next = state.overlayCfg.units === "imperial" ? "metric" : "imperial";
+  state.overlayCfg.units = next;
+  syncUnits();
+  updateSettingsUI();
+  await apiReq("POST", "/api/config/overlay", { units: next }).catch(() => {});
+});
+
+document.getElementById("set-currency-btn").addEventListener("click", async () => {
+  const next = state.overlayCfg.currency === "usd" ? "eur" : "usd";
+  state.overlayCfg.currency = next;
+  updateSettingsUI();
+  syncUnits();
+  updateSettingsUI();
+  await apiReq("POST", "/api/config/overlay", { currency: next }).catch(() => {});
+});
+
 document.getElementById("set-automouse-btn").addEventListener("click", async () => {
   const next = !Boolean(state.overlayCfg.auto_mouse_on_open);
   state.overlayCfg.auto_mouse_on_open = next;
@@ -5822,8 +5885,29 @@ function speakGps(text, opts = {}) {
   }
 }
 
+/** Spoken imperial distances: [from this many metres, clip, words]. */
+const IMPERIAL_SPOKEN = [
+  [4000, "d_3mi", "3 miles"],
+  [2800, "d_2mi", "2 miles"],
+  [2000, "d_1_5mi", "one and a half miles"],
+  [1400, "d_1mi", "1 mile"],
+  [1000, "d_three_quarter_mi", "three quarters of a mile"],
+  [705, "d_half_mi", "half a mile"],
+  [505, "d_2000ft", "2000 feet"],
+  [353, "d_quarter_mi", "a quarter mile"],
+  [274, "d_1000ft", "1000 feet"],
+  [198, "d_800ft", "800 feet"],
+  [122, "d_500ft", "500 feet"],
+  [0, "d_300ft", "300 feet"],
+];
+
+function pickImperialSpoken(m) {
+  return IMPERIAL_SPOKEN.find(([from]) => m >= from);
+}
+
 function pickDistanceClip(meters) {
   const m = Math.max(0, Number(meters) || 0);
+  if (isImperial()) return pickImperialSpoken(m)[1];
   if (m >= 2500) return "d_3km";
   if (m >= 1750) return "d_2km";
   if (m >= 1250) return "d_1_5km";
@@ -5895,6 +5979,7 @@ function maneuverSpatialKey(m) {
 
 function formatSpokenDist(meters) {
   const m = Math.max(0, Number(meters) || 0);
+  if (isImperial()) return pickImperialSpoken(m)[2];
   if (m >= 1000) {
     const km = Math.round(m / 100) / 10;
     if (km === 1) return "1 kilometer";
@@ -6299,10 +6384,10 @@ document.getElementById("set-gps-voice-style-btn")?.addEventListener("click", as
   const next = GPS_VOICE_CHOICES[(idx + 1) % GPS_VOICE_CHOICES.length];
   state.overlayCfg.gps_voice_name = next;
   updateSettingsUI();
-  speakGps("In 200 meters, turn right.", {
+  speakGps(isImperial() ? "In 500 feet, turn right." : "In 200 meters, turn right.", {
     forcePreview: true,
     voiceNameOverride: next,
-    clips: ["s_preview"],
+    clips: [isImperial() ? "s_preview_us" : "s_preview"],
   });
   showNotif("GPS Voice", getGpsVoiceStyleLabel(), "🔊", 2000);
   await apiReq("POST", "/api/config/overlay", { gps_voice_name: next }).catch(() => {});
@@ -6331,7 +6416,10 @@ document.getElementById("set-gps-voice-vol-slider")?.addEventListener("change", 
   }
   apiReq("POST", "/api/config/overlay", { gps_voice_volume: next }).catch(() => {});
   if (pct > 0) {
-    speakGps("In 200 meters, turn right.", { forcePreview: true, clips: ["s_preview"] });
+    speakGps(isImperial() ? "In 500 feet, turn right." : "In 200 meters, turn right.", {
+      forcePreview: true,
+      clips: [isImperial() ? "s_preview_us" : "s_preview"],
+    });
   }
 });
 
@@ -6378,7 +6466,7 @@ function renderCareerResetModal() {
     kicker.textContent = "STEP 1 OF 2 · CAREER RESET";
     title.textContent = "Reset Entire Career?";
     note.textContent =
-      "This resets your balance to €5,000 and clears ledger activity, speeding tickets & points, active/past contracts, and owned garage cars. Your POIs, phone settings, and saved ACE PI ratings stay untouched.";
+      moneyText("This resets your balance to €5,000 and clears ledger activity, speeding tickets & points, active/past contracts, and owned garage cars. Your POIs, phone settings, and saved ACE PI ratings stay untouched.");
     btn.textContent = "Continue ›";
     btn.classList.remove("final");
     btn.disabled = false;
@@ -6826,9 +6914,7 @@ if (!isShell) {
 }
 
 // --- Telemetry & POI Rendering ---
-function formatDist(m) {
-  return m >= 1000 ? `${(m / 1000).toFixed(2)} km` : `${Math.round(m)} m`;
-}
+const formatDist = fmtDist;
 
 function renderNearestPoiList() {
   if (state.placesOpen) renderPlacesList();
@@ -6846,7 +6932,7 @@ function updateDynamicIsland() {
   if (t.status === "LIVE" && pb) {
     island.classList.remove("warn-amber", "fuel-hold", "repair-hold", "job-hold");
     island.classList.add("warn-red");
-    diText.textContent = `⚠ ${pb.speed_limit_kmh} · ${Number(pb.remaining_sec || 0).toFixed(1)}s`;
+    diText.textContent = `⚠ ${speedValue(pb.speed_limit_kmh)} · ${Number(pb.remaining_sec || 0).toFixed(1)}s`;
     return;
   }
   const cl = state.contractLive;
@@ -6891,7 +6977,7 @@ function updateDynamicIsland() {
   if (t.status === "LIVE" && fp) {
     island.classList.remove("warn-amber", "warn-red", "repair-hold", "job-hold");
     island.classList.add("fuel-hold");
-    diText.textContent = `⛽ +${Number(fp.liters || 0).toFixed(1)} L · ${formatEur(fp.cost_eur, 2)}`;
+    diText.textContent = `⛽ +${fmtVolume(fp.liters)} · ${formatEur(fp.cost_eur, 2)}`;
     return;
   }
   const nb = state.economyStatus?.nearby_blitzer;
@@ -6899,13 +6985,13 @@ function updateDynamicIsland() {
     island.classList.remove("fuel-hold", "repair-hold", "job-hold");
     island.classList.toggle("warn-red", Boolean(nb.over_limit));
     island.classList.toggle("warn-amber", !nb.over_limit);
-    diText.textContent = `⚡ ${nb.speed_limit_kmh} · ${nb.distance_m}m`;
+    diText.textContent = `⚡ ${speedValue(nb.speed_limit_kmh)} · ${fmtDist(nb.distance_m).replace(" ", "")}`;
     return;
   }
   island.classList.remove("warn-amber", "warn-red", "fuel-hold", "repair-hold", "job-hold");
-  const spd = Math.round(t.car.speed_kmh || 0);
+  const spd = fmtSpeed(t.car.speed_kmh);
   const isLive = t.status === "LIVE";
-  diText.textContent = state.screen === "home" ? (isLive ? "ACE 0.10" : "PAUSED") : `${spd} km/h · ${t.car.gear_label}`;
+  diText.textContent = state.screen === "home" ? (isLive ? "ACE 0.10" : "PAUSED") : `${spd} · ${t.car.gear_label}`;
 }
 
 function applyTelemetry(t) {
@@ -6926,7 +7012,7 @@ function applyTelemetry(t) {
   const isLive = t.status === "LIVE";
   dot.classList.add(isLive ? "live" : "pause");
 
-  const spd = Math.round(car.speed_kmh || 0);
+  const spd = speedValue(car.speed_kmh);
   updateDynamicIsland();
 
   const hhmm = t.clock?.formatted ? t.clock.formatted.slice(0, 5) : "--:--";
@@ -6971,18 +7057,18 @@ function applyTelemetry(t) {
     const maxRpm = car.max_rpm > 1000 ? car.max_rpm : 9500;
     document.getElementById("veh-rpm").textContent = `${(car.rpms || 0).toLocaleString()} rpm`;
     document.getElementById("veh-rpm-bar").style.width = `${Math.min(100, ((car.rpms || 0) / maxRpm) * 100)}%`;
-    document.getElementById("veh-fuel").textContent = `${(car.fuel || 0).toFixed(1)} / ${(car.max_fuel || 0).toFixed(0)} L`;
+    document.getElementById("veh-fuel").textContent = `${volumeValue(car.fuel)} / ${volumeValue(car.max_fuel, isImperial() ? 1 : 0)} ${volumeUnit()}`;
     document.getElementById("veh-fuel-bar").style.width = `${fuelPct}%`;
     document.getElementById("vf-ign").classList.toggle("on", Boolean(car.ignition_on));
     document.getElementById("vf-eng").classList.toggle("on", Boolean(car.engine_running));
     document.getElementById("vf-hb").classList.toggle("warn", hbOn);
-    document.getElementById("veh-odo").textContent = `${(car.distance_km || 0).toFixed(1)} km`;
+    document.getElementById("veh-odo").textContent = fmtKm(car.distance_km);
     for (let i = 0; i < 5; i++) {
       const pct = Math.max(0, Math.min(100, Math.round(dmgArr[i] || 0)));
       document.getElementById(`dmg-${i}`).style.width = `${pct}%`;
       document.getElementById(`dmg-v${i}`).textContent = `${pct}%`;
     }
-    document.getElementById("veh-coords").textContent = `X ${car.x.toFixed(1)} · Y ${car.y.toFixed(1)} m · Z ${car.z.toFixed(1)}`;
+    document.getElementById("veh-coords").textContent = `X ${car.x.toFixed(1)} · Y ${fmtLength(car.y, isImperial() ? 0 : 1)} · Z ${car.z.toFixed(1)}`;
     renderVehicleRecord();
   }
 }
@@ -7014,6 +7100,7 @@ function connectWS() {
         }
         if (msg.config?.overlay) {
           state.overlayCfg = { ...state.overlayCfg, ...msg.config.overlay };
+          syncUnits();
           if (msg.config.overlay.phone_key) state.hotkeys.phone = msg.config.overlay.phone_key;
           if (msg.config.overlay.mouse_key) state.hotkeys.mouse = msg.config.overlay.mouse_key;
         }
@@ -7234,6 +7321,7 @@ function connectWS() {
         }
         if (msg.hotkeys) state.hotkeys = { ...state.hotkeys, ...msg.hotkeys };
         if (msg.overlay) state.overlayCfg = { ...state.overlayCfg, ...msg.overlay };
+        syncUnits();
         updateSettingsUI();
         break;
       case "carplay_updated":
@@ -7758,7 +7846,7 @@ function renderCarPlay() {
   if (locEl) {
     const locParts = [];
     if (st?.city) locParts.push(st.city);
-    if (typeof st?.distance_km === "number") locParts.push(`${st.distance_km.toFixed(0)} km`);
+    if (typeof st?.distance_km === "number") locParts.push(fmtKm(st.distance_km, 0));
     locEl.textContent = locParts.join(" · ") || "Eifel";
   }
   if (favBtn) {
@@ -7799,7 +7887,7 @@ function renderCarPlay() {
   const nearInfo = document.getElementById("cp-nearby-info");
   const nearBtn = document.getElementById("cp-nearby-sync-btn");
   if (nearBar) nearBar.classList.toggle("hidden", cp.tab !== "nearby");
-  if (nearInfo) nearInfo.textContent = cp.nearbyLoading ? "Scanning nearby transmitters…" : cp.nearbyMeta || "Tap Sync GPS for local stations";
+  if (nearInfo) nearInfo.textContent = cp.nearbyLoading ? "Scanning nearby transmitters…" : unitText(cp.nearbyMeta) || "Tap Sync GPS for local stations";
   if (nearBtn) nearBtn.disabled = cp.nearbyLoading;
 
   const searchBar = document.getElementById("cp-search-bar");
@@ -7860,7 +7948,7 @@ function renderCarPlay() {
     const sub = document.createElement("div");
     sub.className = "cp-st-sub";
     const meta = [];
-    if (typeof item.distance_km === "number") meta.push(`${item.distance_km.toFixed(0)} km`);
+    if (typeof item.distance_km === "number") meta.push(fmtKm(item.distance_km, 0));
     if (item.city) meta.push(item.city);
     if (item.genre) meta.push(item.genre);
     sub.textContent = meta.join(" · ") || "Live Stream";

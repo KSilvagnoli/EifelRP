@@ -5,6 +5,7 @@
 import { HudWidget } from "./hud.js";
 import { RadarWidget } from "./radar.js";
 import { PoiPanelWidget } from "./poi_panel.js";
+import { setUnits, setCurrency, currencySign, unitText } from "./units.js";
 
 const params = new URLSearchParams(window.location.search);
 if (params.get("overlay") === "1") {
@@ -24,7 +25,7 @@ const toastContainer = document.getElementById("toast-container");
 function showToast(message, level = "info") {
   const el = document.createElement("div");
   el.className = `toast${level === "warn" ? " warn" : level === "blitzer" ? " blitzer" : ""}`;
-  el.textContent = message;
+  el.textContent = unitText(message);
   toastContainer.appendChild(el);
   setTimeout(() => el.remove(), level === "blitzer" ? 4400 : 3400);
 }
@@ -34,7 +35,7 @@ function updateBankPill(economy) {
   if (!elBankPill || !economy?.wallet) return;
   const bal = Number(economy.wallet.balance ?? 5000);
   const sign = bal < 0 ? "-" : "";
-  elBankPill.textContent = `${sign}€${Math.abs(bal).toLocaleString("en-US", {
+  elBankPill.textContent = `${sign}${currencySign()}${Math.abs(bal).toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
@@ -285,6 +286,10 @@ function connectWebSocket() {
       case "init": {
         state.pois = msg.pois || [];
         state.trail = msg.trail || [];
+        if (msg.config?.overlay) {
+          setUnits(msg.config.overlay.units);
+          setCurrency(msg.config.overlay.currency);
+        }
         if (msg.config?.pin_key) {
           state.pinKey = msg.config.pin_key;
           poiPanel.setHotkeyLabel(state.pinKey);
@@ -300,10 +305,21 @@ function connectWebSocket() {
           updateAlignReadout(msg.config.map);
         }
         poiPanel.setPois(state.pois);
+        poiPanel.refreshUnits();
+        radar.refreshUnits();
         updatePoiDrawerLabel();
         updateBankPill(msg.economy);
         radar.setData({ pois: state.pois, trail: state.trail });
         applyTelemetry(msg.telemetry);
+        break;
+      }
+      case "overlay_state": {
+        if (msg.overlay) setCurrency(msg.overlay.currency);
+        if (msg.overlay && setUnits(msg.overlay.units)) {
+          poiPanel.refreshUnits();
+          radar.refreshUnits();
+          applyTelemetry(state.telemetry);
+        }
         break;
       }
       case "telemetry": {

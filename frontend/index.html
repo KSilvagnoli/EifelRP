@@ -21,7 +21,7 @@
       <div class="hud-strip" id="hud-strip">
         <div class="hud-cell hud-speed">
           <span class="hud-val" id="hud-speed">0</span>
-          <span class="hud-lbl">KM/H</span>
+          <span class="hud-lbl" data-unit="speed-upper">KM/H</span>
         </div>
         <div class="hud-cell hud-gear">
           <span class="hud-val" id="hud-gear">N</span>
@@ -79,7 +79,7 @@
         <div class="overlay-pill" id="overlay-pill">
           <div class="ov-row">
             <span class="ov-speed" id="ov-speed">0</span>
-            <span class="ov-unit">km/h</span>
+            <span class="ov-unit" data-unit="speed">km/h</span>
             <span class="ov-gear" id="ov-gear">N</span>
             <span class="ov-sep">|</span>
             <span class="ov-fuel" id="ov-fuel">-- L</span>
@@ -136,9 +136,9 @@
           </p>
 
           <div class="preset-grid" id="preset-grid">
-            <button class="preset-btn" data-cat="blitzer" data-limit="50">Blitzer 50</button>
-            <button class="preset-btn" data-cat="blitzer" data-limit="70">Blitzer 70</button>
-            <button class="preset-btn" data-cat="blitzer" data-limit="100">Blitzer 100</button>
+            <button class="preset-btn" data-cat="blitzer" data-limit="50">Blitzer <span data-limit-label="50">50</span></button>
+            <button class="preset-btn" data-cat="blitzer" data-limit="70">Blitzer <span data-limit-label="70">70</span></button>
+            <button class="preset-btn" data-cat="blitzer" data-limit="100">Blitzer <span data-limit-label="100">100</span></button>
             <button class="preset-btn" data-cat="village" data-limit="50">Village</button>
             <button class="preset-btn" data-cat="fuel" data-limit="">Fuel</button>
             <button class="preset-btn" data-cat="garage" data-limit="">Garage</button>
@@ -178,14 +178,14 @@
                 </select>
               </label>
               <label>
-                <span>Radius (m)</span>
-                <input type="number" id="edit-radius" class="input" min="5" max="2000" step="5" />
+                <span>Radius (<span data-unit="length">m</span>)</span>
+                <input type="number" id="edit-radius" class="input" min="5" max="6600" step="1" />
               </label>
             </div>
             <div class="form-row-2">
               <label>
-                <span>Speed Limit (km/h)</span>
-                <input type="number" id="edit-speed-limit" class="input" min="10" max="400" step="10" placeholder="Optional" />
+                <span>Speed Limit (<span data-unit="speed">km/h</span>)</span>
+                <input type="number" id="edit-speed-limit" class="input" min="5" max="400" step="1" placeholder="Optional" />
               </label>
               <label>
                 <span>Coordinates</span>

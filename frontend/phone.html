@@ -76,7 +76,7 @@
             <div class="hc-metrics">
               <div class="hc-speed-wrap">
                 <span class="hc-speed" id="hc-speed">0</span>
-                <span class="hc-unit">km/h</span>
+                <span class="hc-unit" data-unit="speed">km/h</span>
                 <span class="hc-gear" id="hc-gear">N</span>
               </div>
               <div class="hc-stats">
@@ -402,7 +402,7 @@
           <div class="veh-card">
             <div class="veh-name" id="veh-name">Waiting for ACE 0.10…</div>
             <div class="veh-big-row">
-              <div><span class="veh-big" id="veh-speed">0</span> <span class="veh-unit">km/h</span></div>
+              <div><span class="veh-big" id="veh-speed">0</span> <span class="veh-unit" data-unit="speed">km/h</span></div>
               <div class="veh-gear" id="veh-gear">N</div>
             </div>
             <div class="veh-bar-lbl"><span>RPM</span><span id="veh-rpm">0</span></div>
@@ -1096,6 +1096,14 @@
             <button class="set-row nav-item" id="set-automouse-btn">
               <span>Auto-Mouse on Open</span>
               <strong id="set-automouse-val">ON</strong>
+            </button>
+            <button class="set-row nav-item" id="set-units-btn">
+              <span>Units</span>
+              <strong id="set-units-val">Metric</strong>
+            </button>
+            <button class="set-row nav-item" id="set-currency-btn">
+              <span>Currency Sign</span>
+              <strong id="set-currency-val">Euro (€)</strong>
             </button>
             <button class="set-row nav-item" id="set-alert-sound-btn">
               <span>Speed-Trap Sound</span>
