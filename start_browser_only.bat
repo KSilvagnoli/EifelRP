@@ -15,9 +15,6 @@ if not defined PY_EXE goto :no_python
 
 echo Starting EifelRP Companion Server (zero-dependency browser mode)...
 echo.
-echo   Full Map Dashboard: http://127.0.0.1:8765/
-echo   Phone Web View    : http://127.0.0.1:8765/phone.html
-echo.
 "%PY_EXE%" %PY_ARGS% backend\server.py %*
 set "EXIT_CODE=%errorlevel%"
 pause

@@ -27,9 +27,8 @@ echo.
 :launch
 echo Starting EifelRP (Smartphone Overlay + Companion Server)...
 echo.
-echo   [F9]  Show / Hide Smartphone Overlay (in Eifel Free Roam - customizable in Settings)
-echo   [F10] Toggle Mouse Click Mode vs Driving Mode (when phone is open)
-echo   Full Map Dashboard: http://127.0.0.1:8765/
+echo   [F10]   Show / Hide Smartphone Overlay (in Eifel Free Roam - customizable in Settings)
+echo   [ALT+M] Toggle Mouse Click Mode vs Driving Mode (when phone is open)
 echo.
 "%PY_EXE%" %PY_ARGS% backend\overlay.py %*
 set "EXIT_CODE=%errorlevel%"

@@ -10,14 +10,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+---
+
+## [0.2.0] - 2026-12-15
+
 ### Added
-- *(Upcoming features will be logged here as we build and test them.)*
+- **GPS Voice (beta) — Turn-by-Turn Navigation:** Offline spoken navigation powered by bundled natural **Female** and **Male** neural voice packs (Apache 2.0 Kokoro-82M OGG audio, zero extra downloads), speed-scaled turn & roundabout callouts, chained turns, recalculating alerts, and arrival announcements.
+- **EifelOS Modern 3D Sat-Nav Maps (Everywhere):** The entire Maps app now uses the unified modern 3D driving sat-nav look across Free Roam cruising, custom waypoints, Courier, Passenger Rides, Special Quests, NurbTaxi, and Nordschleife BTG / Exam laps — with an edge-to-edge tilted 3D perspective camera behind a custom rear-angled GT coupe avatar, outlined indigo-violet route ribbon, top pine-emerald turn card with original SVG arrows and an attached `"Then"` follow-up maneuver pill (switching automatically to a crimson Nordschleife section & stopwatch card during active NurbTaxi / Exam / BTG Quest runs), floating right-rail circular controls (live rotating compass, Places/Gas search, 1-tap voice mute, World/Satellite toggle, and Full Route Overview toggle), and a contextual bottom Trip Dock.
+- **Click-and-Drag Phone Repositioning:** Grab and drag the phone's top status bar (or outer bezel) anywhere across your screen or multi-monitor setup to place it wherever it best fits your HUD; your exact relative position is saved automatically (`Custom (Dragged)` in Settings, with 1-click preset reset via **Screen Anchor**).
+- **Independent Text Size Slider (`85%` – `145%`):** Added a live **Text Size** slider right under **Phone Scale** in Settings so you can make every phone screen, turn banner, and map POI/camera label much larger and easier to read from across a sim rig without enlarging the phone overlay window.
+- **FM Radio Auto-Ducking & Voice Settings:** FM Radio automatically ducks to 25% while GPS voice speaks and restores cleanly afterward; added `GPS Voice (beta)` toggle, `GPS Voice Style` (`Female` / `Male` with live preview), and `GPS Voice Volume` slider in Settings (automatically silenced during timed Nordschleife / NurbTaxi laps and when Alt-Tabbed).
+- Displayed the current EifelRP version number (`v0.2.0`) in the launcher console banner, terminal window title, and `/api/health` endpoint.
 
 ### Changed
-- *(Upcoming improvements and balance tweaks will be logged here.)*
+- **Smarter Default Hotkeys & Screen Position (Fresh Installs):** Changed the default Show/Hide hotkey from `F9` (which opens ACE's Walking Mode) to **`F10`**, moved the Mouse/Drive toggle default to **`ALT+M`**, and set the default `Auto` screen anchor to **Bottom-Left** (still clamping to the center monitor on triples) so the phone doesn't cover ACE's default bottom-right speedometer/HUD cluster. Existing users keep their saved Settings and can change both anytime in the Settings app.
+- Simplified **Speed-Trap Sound** in Settings by removing the separate `Sound Alerts` row and `OEM Gong` — `Speed-Trap Sound` now cleanly cycles between `Radar Detector`, `Police Siren`, and `Off`.
+- Strictly enforced legal European counter-clockwise circulation (`50×` reverse penalty on all ring edges & internal chords) on all detected Eifel roundabouts, added the unmapped Nordschleife Touristenfahrten parking lot access driveway spine + off-road start-snap guard (preventing parking-lot exits from snapping onto B258 East and calling `"1st exit"`), and suppressed roundabout entry/exit flare callouts.
+- Improved street-turn detection & forward-facing departure routing: EifelRP now honors your car's exact chassis heading even while parked (`0 km/h`) and blocks fake mid-road 180° backtracks so pinning a destination behind you routes **forward** around nearby roundabouts/streets (and clearly shows **`Make a U-turn`** in the top banner whenever a true U-turn is required), plus `≥ 34°` junction turns, short-span angle checks, and loop-safe route ribbon tracking on cloverleafs.
 
 ### Fixed
-- *(Upcoming bug fixes will be logged here.)*
+- **Automatic Port Fallback (`WinError 10013` / `10048`):** If Windows (Hyper-V / WSL) reserves port `8765` or another app is using it, EifelRP now automatically falls back across `18765 → 28765 → 38765 → OS-assigned free port`, passes the live bound port straight to the phone overlay & browser URLs, and prints the true bound port after startup.
+- **3D Map Dragging Persistence:** Dragging/panning around with the mouse (or toggling Car-Up / North-Up) now stays smoothly in **3D Drive View** instead of snapping back to 2D — 3D view only switches to flat 2D when tapping **Show Full Route Overview**.
+- **Touristenfahrten Teleport Guard:** Teleporting to Touristenfahrten no longer falsely arms a Nordschleife BTG track overlay — Nordschleife track GPS navigation now appears only during an active NurbTaxi run, paid License Exam, or BTG Special Quest.
 
 ---
 

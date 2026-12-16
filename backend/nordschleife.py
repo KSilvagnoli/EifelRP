@@ -868,7 +868,7 @@ class NordschleifeLapTracker:
                 # Car stayed on adjacent public road (e.g. B258) rather than entering Hatzenbach
                 self._clear_attempt()
 
-        if not self._armed:
+        if not self._armed and step_m <= LAP_MAX_TELEPORT_M:
             # While unlicensed, only paid NurbTaxi exam runs count; once licensed, free PB & taxi laps track automatically
             can_track = bool(is_taxi_run or lic_unlocked or self._exam_session_active)
             # Arm at Antoniusbuche / Bridge (gate 0) or fallback Tiergarten (gate 1) when heading SW

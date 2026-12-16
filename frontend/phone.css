@@ -13,6 +13,8 @@
   --red: #ef4444;
   --mono: "Cascadia Code", "Consolas", monospace;
   --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --text-scale: 1;
+  --chrome-text-scale: 1;
 }
 
 * {
@@ -86,6 +88,15 @@ body.shell-mode .phone-chassis {
 body.shell-mode .phone-screen {
   border-radius: calc(100vw * 0.112);
 }
+body.shell-mode .status-bar {
+  cursor: grab;
+}
+body.shell-mode .status-bar:active {
+  cursor: grabbing;
+}
+body.shell-mode .status-bar:hover .dynamic-island {
+  border-color: rgba(255, 255, 255, 0.24);
+}
 
 /* Real physical smartphone screen: edge-to-edge native look */
 @media (max-width: 460px) {
@@ -115,7 +126,7 @@ body.shell-mode .phone-screen {
   align-items: center;
   justify-content: space-between;
   padding: 10px 18px 6px;
-  font-size: 11px;
+  font-size: calc(11px * var(--chrome-text-scale, 1));
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -133,7 +144,7 @@ body.shell-mode .phone-screen {
   border-radius: 999px;
   background: #05070a;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--chrome-text-scale, 1));
   font-family: var(--mono);
   color: #e2e8f0;
   min-width: 92px;
@@ -196,7 +207,7 @@ body.shell-mode .phone-screen {
   justify-content: flex-end;
 }
 .sb-gps {
-  font-size: 9px;
+  font-size: calc(9px * var(--chrome-text-scale, 1));
   letter-spacing: 0.04em;
   color: var(--muted);
 }
@@ -246,7 +257,7 @@ body.shell-mode .phone-screen {
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale, 1));
   flex-shrink: 0;
 }
 .notif-body {
@@ -254,7 +265,7 @@ body.shell-mode .phone-screen {
   flex: 1;
 }
 .notif-title {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--text-scale, 1));
   font-weight: 700;
   color: #fff;
 }
@@ -289,7 +300,7 @@ body.shell-mode .phone-screen {
   color: #86efac;
 }
 .notif-msg {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   color: #cbd5e1;
   white-space: nowrap;
   overflow: hidden;
@@ -348,27 +359,27 @@ body.shell-mode .phone-screen {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
+  font-size: calc(22px * var(--text-scale, 1));
   background: rgba(34, 197, 94, 0.2);
   border: 1px solid rgba(34, 197, 94, 0.45);
 }
 .fm-kicker {
   font-family: var(--mono);
-  font-size: 8.8px;
+  font-size: calc(8.8px * var(--text-scale, 1));
   font-weight: 800;
   letter-spacing: 0.1em;
   color: #86efac;
 }
 .fm-title {
   margin-top: 4px;
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale, 1));
   font-weight: 700;
   color: #ffffff;
 }
 .fm-amount {
   margin-top: 10px;
   font-family: var(--mono);
-  font-size: 32px;
+  font-size: calc(32px * var(--chrome-text-scale, 1));
   font-weight: 800;
   color: var(--gold);
   line-height: 1.05;
@@ -377,12 +388,12 @@ body.shell-mode .phone-screen {
 .fm-meta {
   margin-top: 4px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   color: #cbd5e1;
 }
 .fm-note {
   margin-top: 10px;
-  font-size: 10.2px;
+  font-size: calc(10.2px * var(--text-scale, 1));
   line-height: 1.4;
   color: var(--muted);
 }
@@ -395,7 +406,7 @@ body.shell-mode .phone-screen {
 .fm-btn {
   padding: 10px 8px;
   border-radius: 12px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   font-weight: 800;
   cursor: pointer;
   border: 1px solid var(--glass-border);
@@ -430,7 +441,7 @@ body.shell-mode .phone-screen {
 .fm-hint {
   margin-top: 9px;
   font-family: var(--mono);
-  font-size: 8.3px;
+  font-size: calc(8.3px * var(--text-scale, 1));
   letter-spacing: 0.05em;
   color: var(--muted);
 }
@@ -462,7 +473,7 @@ body.shell-mode .phone-screen {
 }
 .hero-clock {
   font-family: var(--mono);
-  font-size: 42px;
+  font-size: calc(42px * var(--chrome-text-scale, 1));
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -470,7 +481,7 @@ body.shell-mode .phone-screen {
 }
 .hero-sub {
   margin-top: 4px;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   letter-spacing: 0.14em;
   color: #a7c4b4;
   font-weight: 600;
@@ -491,7 +502,7 @@ body.shell-mode .phone-screen {
   gap: 6px;
 }
 .hc-model {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -505,7 +516,7 @@ body.shell-mode .phone-screen {
 }
 .hc-own {
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: calc(8px * var(--text-scale, 1));
   font-weight: 800;
   letter-spacing: 0.04em;
   padding: 2px 5px;
@@ -525,7 +536,7 @@ body.shell-mode .phone-screen {
 }
 .hc-balance {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--text-scale, 1));
   font-weight: 800;
   padding: 2px 7px;
   border-radius: 99px;
@@ -540,7 +551,7 @@ body.shell-mode .phone-screen {
   color: #fca5a5;
 }
 .hc-hb {
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   font-weight: 800;
   padding: 1px 5px;
   border-radius: 4px;
@@ -560,16 +571,16 @@ body.shell-mode .phone-screen {
   gap: 4px;
 }
 .hc-speed {
-  font-size: 26px;
+  font-size: calc(26px * var(--chrome-text-scale, 1));
   font-weight: 700;
   line-height: 1;
 }
 .hc-unit {
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   color: var(--muted);
 }
 .hc-gear {
-  font-size: 15px;
+  font-size: calc(15px * var(--text-scale, 1));
   font-weight: 800;
   color: var(--gold);
   margin-left: 5px;
@@ -578,7 +589,7 @@ body.shell-mode .phone-screen {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--text-scale, 1));
   color: var(--muted);
   line-height: 1.3;
 }
@@ -602,7 +613,7 @@ body.shell-mode .phone-screen {
   border: 1px solid rgba(232, 121, 249, 0.45);
   background: rgba(147, 51, 234, 0.22);
   color: #f5d0fe;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -631,7 +642,7 @@ body.shell-mode .phone-screen {
   transition: transform 110ms ease, outline 110ms ease;
 }
 .app-tile span {
-  font-size: 10.6px;
+  font-size: calc(10.6px * var(--text-scale, 1));
   font-weight: 600;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
 }
@@ -664,7 +675,7 @@ body.shell-mode .phone-screen {
   position: absolute;
   top: -5px;
   right: -5px;
-  font-size: 8.5px !important;
+  font-size: calc(8.5px * var(--text-scale, 1)) !important;
   font-weight: 800 !important;
   padding: 1px 5px;
   border-radius: 99px;
@@ -688,7 +699,7 @@ body.shell-mode .phone-screen {
   margin-bottom: 8px;
 }
 .app-header h1 {
-  font-size: 16px;
+  font-size: calc(16px * var(--text-scale, 1));
   font-weight: 700;
   flex: 1;
 }
@@ -699,26 +710,26 @@ body.shell-mode .phone-screen {
   border: 1px solid var(--glass-border);
   background: var(--glass);
   color: var(--text);
-  font-size: 18px;
+  font-size: calc(18px * var(--text-scale, 1));
   line-height: 1;
   cursor: pointer;
 }
 .hdr-pill {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   padding: 2px 7px;
   border-radius: 99px;
   background: rgba(56, 189, 248, 0.16);
   color: var(--accent);
 }
 .app-sub {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   color: var(--muted);
   margin-bottom: 10px;
   line-height: 1.35;
 }
 .section-lbl {
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -731,16 +742,73 @@ body.shell-mode .phone-screen {
   position: relative;
   padding: 0;
   overflow: hidden;
+  background: #0c121b;
+}
+.pm-map-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
 #phone-map-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
   width: 100%;
   height: 100%;
   display: block;
   touch-action: none;
   cursor: grab;
+  transform-origin: 50% 74%;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+#phone-map-canvas.nav-3d {
+  left: -31%;
+  top: -54%;
+  width: 162%;
+  height: 170%;
+  transform-origin: 50% 74%;
+  transform: perspective(110vh) rotateX(28deg);
 }
 #phone-map-canvas:active {
   cursor: grabbing;
+}
+.pm-horizon-fade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 92px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(180deg, rgba(8, 13, 21, 0.88) 0%, rgba(8, 13, 21, 0.34) 52%, rgba(8, 13, 21, 0) 100%);
+  transition: opacity 260ms ease;
+}
+.screen-map.nav-tilted .pm-horizon-fade {
+  opacity: 1;
+}
+.screen-map.nav-active .map-top-bar,
+.screen-map.nav-active .map-style-bar,
+.screen-map.nav-active .map-bottom-card {
+  display: none;
+}
+.screen-map.nav-active .pm-recenter-pill {
+  bottom: 70px;
+}
+.screen-map.nav-active .pm-recenter-pill.lifted {
+  bottom: 124px;
+}
+.screen-map.nav-active .pm-attrib {
+  bottom: 69px;
+}
+.screen-map.nav-active .pm-attrib.lifted {
+  bottom: 124px;
+}
+.screen-map.nav-active .map-inspect-card {
+  bottom: 70px;
+}
+.screen-map.nav-active .places-sheet {
+  inset: 8px 8px 8px 8px;
 }
 .map-top-bar {
   position: absolute;
@@ -770,7 +838,7 @@ body.shell-mode .phone-screen {
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(11, 16, 24, 0.86);
   color: #fff;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   font-weight: 700;
   cursor: pointer;
 }
@@ -798,7 +866,7 @@ body.shell-mode .phone-screen {
   border: 1px solid rgba(255, 255, 255, 0.85);
   background: rgba(248, 250, 252, 0.95);
   color: #0f172a;
-  font-size: 10.6px;
+  font-size: calc(10.6px * var(--text-scale, 1));
   font-weight: 800;
   letter-spacing: 0.01em;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
@@ -824,7 +892,7 @@ body.shell-mode .phone-screen {
   border-radius: 5px;
   background: rgba(9, 14, 22, 0.62);
   color: rgba(203, 213, 225, 0.78);
-  font-size: 8.2px;
+  font-size: calc(8.2px * var(--text-scale, 1));
   font-weight: 600;
   letter-spacing: 0.01em;
   pointer-events: none;
@@ -857,7 +925,7 @@ body.shell-mode .phone-screen {
   border-radius: 7px;
   background: transparent;
   color: #cbd5e1;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   font-weight: 700;
   cursor: pointer;
   transition: background 120ms ease, color 120ms ease;
@@ -868,6 +936,304 @@ body.shell-mode .phone-screen {
 .ms-pill.active {
   background: var(--gold);
   color: #161611;
+}
+.pm-nav-header {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  right: 8px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: none;
+}
+.pm-nav-banner {
+  width: 100%;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(14, 78, 67, 0.96) 0%, rgba(10, 56, 49, 0.96) 100%);
+  border: 1px solid rgba(110, 231, 183, 0.28);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(12px);
+}
+.pm-nav-header.has-then .pm-nav-banner {
+  border-bottom-left-radius: 4px;
+}
+.pm-nav-banner.track-lap {
+  background: linear-gradient(180deg, rgba(84, 18, 29, 0.96) 0%, rgba(50, 10, 18, 0.96) 100%);
+  border-color: rgba(251, 113, 133, 0.42);
+}
+.pm-nav-banner.track-lap .pm-nb-text {
+  color: #fecdd3;
+}
+.pm-nav-banner.track-lap .pm-nb-sub {
+  color: rgba(254, 205, 211, 0.78);
+}
+.pm-nb-glyph {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.11);
+  color: #ffffff;
+}
+.pm-nb-glyph svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+.pm-nb-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pm-nb-top {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+.pm-nb-dist {
+  font-size: calc(16px * var(--text-scale, 1));
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+}
+.pm-nb-text {
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 700;
+  color: #ecfdf5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pm-nb-sub {
+  font-size: calc(10.5px * var(--text-scale, 1));
+  font-weight: 500;
+  color: rgba(209, 250, 229, 0.78);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pm-nav-then {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 5px;
+  margin-top: -1px;
+  border-radius: 0 0 11px 11px;
+  background: rgba(7, 41, 36, 0.96);
+  border: 1px solid rgba(110, 231, 183, 0.24);
+  border-top: none;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.36);
+  color: #d1fae5;
+  font-size: calc(10.5px * var(--text-scale, 1));
+  font-weight: 700;
+  max-width: 82%;
+}
+.pm-then-lbl {
+  color: rgba(167, 243, 208, 0.78);
+  font-weight: 600;
+}
+.pm-then-icon {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+.pm-then-icon svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+.pm-then-txt {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pm-right-rail {
+  position: absolute;
+  right: 9px;
+  top: 52%;
+  transform: translateY(-48%);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pm-rail-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(12, 16, 24, 0.88);
+  color: #f1f5f9;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: transform 110ms ease, background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.pm-rail-btn svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+.pm-rail-btn:hover {
+  background: rgba(24, 32, 46, 0.95);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.pm-rail-btn:active {
+  transform: scale(0.93);
+}
+.pm-rail-btn.active {
+  background: rgba(16, 185, 129, 0.26);
+  border-color: rgba(52, 211, 153, 0.72);
+  color: #6ee7b7;
+}
+.pm-rail-btn.sat-on {
+  background: rgba(234, 179, 8, 0.24);
+  border-color: rgba(250, 204, 21, 0.72);
+  color: #fde047;
+}
+.pm-rail-btn.muted {
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fca5a5;
+}
+.pm-compass-svg {
+  transition: transform 120ms linear;
+}
+.pm-trip-dock {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  right: 8px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 18px;
+  background: rgba(11, 15, 22, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(14px);
+}
+.pm-td-home {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(30, 41, 59, 0.72);
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.pm-td-home:hover {
+  background: rgba(51, 65, 85, 0.9);
+  color: #ffffff;
+}
+.pm-td-home svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+.pm-td-center {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.pm-td-eta {
+  font-size: calc(17px * var(--text-scale, 1));
+  font-weight: 800;
+  line-height: 1.1;
+  color: #4ade80;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.pm-td-eta.warn {
+  color: #fbbf24;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.pm-td-eta.danger {
+  color: #f87171;
+  font-size: calc(12.5px * var(--text-scale, 1));
+}
+.pm-td-eta.cruise {
+  color: #f8fafc;
+  font-size: calc(12.5px * var(--text-scale, 1));
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.pm-td-meta {
+  font-size: calc(10.5px * var(--text-scale, 1));
+  font-weight: 600;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.pm-td-exit {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff;
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.4);
+  transition: transform 110ms ease, filter 120ms ease;
+}
+.pm-td-exit:hover {
+  filter: brightness(1.08);
+}
+.pm-td-exit:active {
+  transform: scale(0.95);
+}
+.pm-td-exit.browse {
+  background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.36);
+}
+.pm-td-exit.track {
+  background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.36);
 }
 .map-bottom-card {
   position: absolute;
@@ -885,14 +1251,14 @@ body.shell-mode .phone-screen {
 }
 .mbc-info { min-width: 0; flex: 1; }
 .mbc-title {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--text-scale, 1));
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .mbc-sub {
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   font-family: var(--mono);
   color: var(--muted);
 }
@@ -910,7 +1276,7 @@ body.shell-mode .phone-screen {
   border: 1px solid rgba(240, 171, 252, 0.55);
   background: rgba(192, 38, 211, 0.35);
   color: #fdf4ff;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   font-weight: 800;
   cursor: pointer;
   flex-shrink: 0;
@@ -938,7 +1304,7 @@ body.shell-mode .phone-screen {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   font-weight: 800;
   flex-shrink: 0;
   color: #fff;
@@ -946,7 +1312,7 @@ body.shell-mode .phone-screen {
 }
 .mic-body { min-width: 0; flex: 1; }
 .mic-title {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--text-scale, 1));
   font-weight: 700;
   color: #fff;
   white-space: nowrap;
@@ -954,7 +1320,7 @@ body.shell-mode .phone-screen {
   text-overflow: ellipsis;
 }
 .mic-sub {
-  font-size: 9.8px;
+  font-size: calc(9.8px * var(--text-scale, 1));
   color: var(--muted);
   font-family: var(--mono);
   white-space: nowrap;
@@ -967,7 +1333,7 @@ body.shell-mode .phone-screen {
   border: none;
   background: linear-gradient(145deg, #d946ef, #9333ea);
   color: #fff;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   font-weight: 800;
   cursor: pointer;
   flex-shrink: 0;
@@ -979,7 +1345,7 @@ body.shell-mode .phone-screen {
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.08);
   color: #cbd5e1;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
@@ -1003,7 +1369,7 @@ body.shell-mode .phone-screen {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--text-scale, 1));
   color: #fff;
 }
 .ps-quick {
@@ -1014,7 +1380,7 @@ body.shell-mode .phone-screen {
 .ps-qbtn {
   padding: 7px 6px;
   border-radius: 10px;
-  font-size: 10.6px;
+  font-size: calc(10.6px * var(--text-scale, 1));
   font-weight: 800;
   cursor: pointer;
   border: 1px solid transparent;
@@ -1037,7 +1403,7 @@ body.shell-mode .phone-screen {
   padding: 6px 8px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.05);
-  font-size: 9.6px;
+  font-size: calc(9.6px * var(--text-scale, 1));
   color: #cbd5e1;
 }
 .ps-leg {
@@ -1053,13 +1419,13 @@ body.shell-mode .phone-screen {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   font-weight: 900;
   color: #fff;
 }
 .leg-ic.gas { background: #16a34a; }
 .leg-ic.gar { background: #2563eb; }
-.leg-ic.blz { background: #f8fafc; color: #0f172a; border: 2px solid #dc2626; border-radius: 50%; font-size: 7px; }
+.leg-ic.blz { background: #f8fafc; color: #0f172a; border: 2px solid #dc2626; border-radius: 50%; font-size: calc(7px * var(--text-scale, 1)); }
 .leg-ic.dlv { background: #9333ea; }
 .leg-ic.lmk { background: #0891b2; }
 
@@ -1077,7 +1443,7 @@ body.shell-mode .phone-screen {
   border-radius: 7px;
   background: transparent;
   color: var(--muted);
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   font-weight: 700;
   cursor: pointer;
 }
@@ -1117,26 +1483,26 @@ body.shell-mode .phone-screen {
 }
 .ps-row-body { min-width: 0; flex: 1; }
 .ps-row-name {
-  font-size: 10.8px;
+  font-size: calc(10.8px * var(--text-scale, 1));
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .ps-row-sub {
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   color: var(--muted);
 }
 .ps-row-dist {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   font-weight: 700;
   color: #f0abfc;
   flex-shrink: 0;
 }
 .ps-tip {
   text-align: center;
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   color: var(--muted);
 }
 
@@ -1146,7 +1512,7 @@ body.shell-mode .phone-screen {
   border: none;
   background: var(--gold);
   color: #161611;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   font-weight: 800;
   cursor: pointer;
   flex-shrink: 0;
@@ -1167,7 +1533,7 @@ body.shell-mode .phone-screen {
   border: 1px solid var(--glass-border);
   background: var(--glass);
   color: var(--text);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--text-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -1192,7 +1558,7 @@ body.shell-mode .phone-screen {
   padding: 6px 9px;
   border-radius: 10px;
   background: rgba(15, 22, 32, 0.65);
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
 }
 .mini-poi-name {
   flex: 1;
@@ -1203,13 +1569,13 @@ body.shell-mode .phone-screen {
 }
 .mini-poi-dist {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--text-scale, 1));
   color: var(--accent);
 }
 .mini-empty {
   text-align: center;
   color: var(--muted);
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   padding: 16px 6px;
 }
 
@@ -1221,7 +1587,7 @@ body.shell-mode .phone-screen {
   padding: 11px 12px;
 }
 .veh-name {
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--text-scale, 1));
   font-weight: 700;
   margin-bottom: 4px;
 }
@@ -1232,13 +1598,13 @@ body.shell-mode .phone-screen {
   font-family: var(--mono);
   margin-bottom: 8px;
 }
-.veh-big { font-size: 32px; font-weight: 700; line-height: 1; }
+.veh-big { font-size: calc(32px * var(--chrome-text-scale, 1)); font-weight: 700; line-height: 1; }
 .veh-unit { font-size: 11px; color: var(--muted); }
 .veh-gear { font-size: 24px; font-weight: 800; color: var(--gold); }
 .veh-bar-lbl {
   display: flex;
   justify-content: space-between;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   color: var(--muted);
   font-family: var(--mono);
   margin-top: 6px;
@@ -1262,7 +1628,7 @@ body.shell-mode .phone-screen {
   margin-top: 10px;
 }
 .vflag {
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   font-weight: 700;
   padding: 2px 6px;
   border-radius: 5px;
@@ -1274,7 +1640,7 @@ body.shell-mode .phone-screen {
 .vflag-odo {
   margin-left: auto;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   color: var(--muted);
 }
 .dmg-list {
@@ -1286,7 +1652,7 @@ body.shell-mode .phone-screen {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   font-family: var(--mono);
 }
 .dmg-row > span:first-child { width: 42px; color: var(--muted); }
@@ -1308,14 +1674,14 @@ body.shell-mode .phone-screen {
 }
 .veh-rec-cell span {
   font-family: var(--mono);
-  font-size: 8.6px;
+  font-size: calc(8.6px * var(--text-scale, 1));
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--muted);
 }
 .veh-rec-cell strong {
   font-family: var(--mono);
-  font-size: 16px;
+  font-size: calc(16px * var(--text-scale, 1));
   font-weight: 800;
   color: #f8fafc;
   font-variant-numeric: tabular-nums;
@@ -1325,7 +1691,7 @@ body.shell-mode .phone-screen {
 }
 .veh-rec-cell small {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -1335,7 +1701,7 @@ body.shell-mode .phone-screen {
   margin-top: 8px;
   text-align: center;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   color: var(--muted);
 }
 
@@ -1368,7 +1734,7 @@ body.shell-mode .phone-screen {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 9.2px;
+  font-size: calc(9.2px * var(--text-scale, 1));
   letter-spacing: 0.08em;
   color: rgba(226, 232, 240, 0.75);
   font-family: var(--mono);
@@ -1379,7 +1745,7 @@ body.shell-mode .phone-screen {
 .bc-brand { color: var(--gold); font-weight: 800; }
 .bank-balance {
   font-family: var(--mono);
-  font-size: 27px;
+  font-size: calc(27px * var(--chrome-text-scale, 1));
   font-weight: 800;
   line-height: 1.15;
   margin: 8px 0 9px;
@@ -1396,7 +1762,7 @@ body.shell-mode .phone-screen {
   background: rgba(34, 197, 94, 0.14);
   border: 1px solid rgba(34, 197, 94, 0.35);
   color: #bbf7d0;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -1426,14 +1792,14 @@ body.shell-mode .phone-screen {
   gap: 2px;
 }
 .bstat-lbl {
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--muted);
 }
 .bstat-val {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--text-scale, 1));
   font-weight: 700;
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -1455,7 +1821,7 @@ body.shell-mode .phone-screen {
   border: 1px solid var(--glass-border);
   background: rgba(15, 22, 32, 0.58);
   color: var(--muted);
-  font-size: 9.8px;
+  font-size: calc(9.8px * var(--text-scale, 1));
   font-weight: 700;
   cursor: pointer;
 }
@@ -1482,7 +1848,7 @@ body.shell-mode .phone-screen {
   border-radius: 7px;
   background: transparent;
   color: var(--muted);
-  font-size: 10.8px;
+  font-size: calc(10.8px * var(--text-scale, 1));
   font-weight: 700;
   cursor: pointer;
 }
@@ -1526,7 +1892,7 @@ body.shell-mode .phone-screen {
   background: rgba(22, 31, 45, 0.86);
 }
 .tx-chev {
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   color: rgba(148, 163, 184, 0.55);
   line-height: 1;
   flex-shrink: 0;
@@ -1539,7 +1905,7 @@ body.shell-mode .phone-screen {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   font-weight: 800;
   flex-shrink: 0;
   background: rgba(148, 163, 184, 0.16);
@@ -1552,14 +1918,14 @@ body.shell-mode .phone-screen {
 .tx-badge.sale { background: rgba(34, 197, 94, 0.22); color: #86efac; }
 .tx-body { min-width: 0; flex: 1; }
 .tx-title {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .tx-sub {
-  font-size: 9.6px;
+  font-size: calc(9.6px * var(--text-scale, 1));
   color: var(--muted);
   font-family: var(--mono);
   white-space: nowrap;
@@ -1568,7 +1934,7 @@ body.shell-mode .phone-screen {
 }
 .tx-amt {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   font-weight: 800;
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
@@ -1596,7 +1962,7 @@ body.shell-mode .phone-screen {
 }
 .bd-kicker {
   font-family: var(--mono);
-  font-size: 8.6px;
+  font-size: calc(8.6px * var(--text-scale, 1));
   font-weight: 800;
   letter-spacing: 0.09em;
   color: var(--muted);
@@ -1610,7 +1976,7 @@ body.shell-mode .phone-screen {
 }
 .bd-amount {
   font-family: var(--mono);
-  font-size: 30px;
+  font-size: calc(30px * var(--chrome-text-scale, 1));
   font-weight: 800;
   line-height: 1.08;
   font-variant-numeric: tabular-nums;
@@ -1621,7 +1987,7 @@ body.shell-mode .phone-screen {
 }
 .bd-title {
   margin-top: 5px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   font-weight: 700;
   color: #f1f5f9;
 }
@@ -1632,14 +1998,14 @@ body.shell-mode .phone-screen {
 .bd-rows .gd-row {
   padding-bottom: 7px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  font-size: 10.6px;
+  font-size: calc(10.6px * var(--text-scale, 1));
 }
 .bd-rows .gd-row:last-child {
   padding-bottom: 0;
   border-bottom: none;
 }
 .bd-rows .gd-row strong {
-  font-size: 10.6px;
+  font-size: calc(10.6px * var(--text-scale, 1));
   max-width: 62%;
   word-break: break-word;
 }
@@ -1660,7 +2026,7 @@ body.shell-mode .phone-screen {
 }
 .sum-net-lbl {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -1668,12 +2034,12 @@ body.shell-mode .phone-screen {
 }
 .sum-net-start {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   color: var(--muted);
 }
 .sum-net-val {
   font-family: var(--mono);
-  font-size: 23px;
+  font-size: calc(23px * var(--text-scale, 1));
   font-weight: 800;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
@@ -1696,14 +2062,14 @@ body.shell-mode .phone-screen {
 }
 .sum-split-cell span {
   font-family: var(--mono);
-  font-size: 8.2px;
+  font-size: calc(8.2px * var(--text-scale, 1));
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--muted);
 }
 .sum-split-cell strong {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: #fca5a5;
@@ -1722,7 +2088,7 @@ body.shell-mode .phone-screen {
 }
 .sum-group-title {
   font-family: var(--mono);
-  font-size: 8.6px;
+  font-size: calc(8.6px * var(--text-scale, 1));
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.09em;
@@ -1740,18 +2106,18 @@ body.shell-mode .phone-screen {
   flex-direction: column;
 }
 .sum-row-name {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   font-weight: 600;
   color: #e2e8f0;
 }
 .sum-row-meta {
   font-family: var(--mono);
-  font-size: 8.8px;
+  font-size: calc(8.8px * var(--text-scale, 1));
   color: var(--muted);
 }
 .sum-row-val {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
@@ -1771,7 +2137,7 @@ body.shell-mode .phone-screen {
   border: 3px solid #dc2626;
   color: #0f172a;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--text-scale, 1));
   font-weight: 900;
   display: flex;
   align-items: center;
@@ -1787,7 +2153,7 @@ body.shell-mode .phone-screen {
 }
 .ticket-pts {
   font-family: var(--mono);
-  font-size: 8.8px;
+  font-size: calc(8.8px * var(--text-scale, 1));
   font-weight: 800;
   color: #fde68a;
 }
@@ -1805,7 +2171,7 @@ body.shell-mode .phone-screen {
   border: 1px solid var(--glass-border);
   background: var(--glass);
   color: var(--text);
-  font-size: 10.8px;
+  font-size: calc(10.8px * var(--text-scale, 1));
   font-weight: 700;
   cursor: pointer;
 }
@@ -1847,7 +2213,7 @@ body.shell-mode .phone-screen {
   border: 1px solid rgba(232, 121, 249, 0.48);
   background: rgba(147, 51, 234, 0.22);
   color: #f5d0fe;
-  font-size: 10.6px;
+  font-size: calc(10.6px * var(--text-scale, 1));
   font-weight: 800;
   cursor: pointer;
   flex-shrink: 0;
@@ -1864,7 +2230,7 @@ body.shell-mode .phone-screen {
   border: 1px solid rgba(34, 197, 94, 0.34);
   color: #bbf7d0;
   font-family: var(--mono);
-  font-size: 9.8px;
+  font-size: calc(9.8px * var(--text-scale, 1));
   text-align: center;
   flex-shrink: 0;
 }
@@ -1912,7 +2278,7 @@ body.shell-mode .phone-screen {
 }
 .jc-tier {
   font-family: var(--mono);
-  font-size: 8.6px;
+  font-size: calc(8.6px * var(--text-scale, 1));
   font-weight: 800;
   letter-spacing: 0.06em;
   padding: 2px 6px;
@@ -1931,16 +2297,16 @@ body.shell-mode .phone-screen {
   font-family: var(--mono);
 }
 .jc-pay {
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--text-scale, 1));
   font-weight: 800;
   color: #86efac;
 }
 .jc-bonus {
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   color: var(--gold);
 }
 .jc-cargo {
-  font-size: 11.8px;
+  font-size: calc(11.8px * var(--text-scale, 1));
   font-weight: 700;
   color: #ffffff;
   white-space: nowrap;
@@ -1951,7 +2317,7 @@ body.shell-mode .phone-screen {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   color: #cbd5e1;
 }
 .jc-stops div {
@@ -1966,7 +2332,7 @@ body.shell-mode .phone-screen {
   align-items: center;
   justify-content: space-between;
   font-family: var(--mono);
-  font-size: 9.4px;
+  font-size: calc(9.4px * var(--text-scale, 1));
   color: var(--muted);
   margin-top: 1px;
 }
@@ -1995,7 +2361,7 @@ body.shell-mode .phone-screen {
 }
 .ja-stage {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   font-weight: 800;
   letter-spacing: 0.08em;
   padding: 3px 7px;
@@ -2009,12 +2375,12 @@ body.shell-mode .phone-screen {
 }
 .ja-pay {
   font-family: var(--mono);
-  font-size: 16px;
+  font-size: calc(16px * var(--text-scale, 1));
   font-weight: 800;
   color: #86efac;
 }
 .ja-cargo {
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--text-scale, 1));
   font-weight: 800;
   color: #ffffff;
   line-height: 1.2;
@@ -2055,12 +2421,12 @@ body.shell-mode .phone-screen {
 }
 .ja-stop-txt small {
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: calc(8px * var(--text-scale, 1));
   letter-spacing: 0.08em;
   color: var(--muted);
 }
 .ja-stop-txt strong {
-  font-size: 11.4px;
+  font-size: calc(11.4px * var(--text-scale, 1));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2072,7 +2438,7 @@ body.shell-mode .phone-screen {
 }
 .ja-chip {
   font-family: var(--mono);
-  font-size: 9.6px;
+  font-size: calc(9.6px * var(--text-scale, 1));
   font-weight: 700;
   padding: 3px 7px;
   border-radius: 7px;
@@ -2090,7 +2456,7 @@ body.shell-mode .phone-screen {
 }
 .ja-dwell-lbl {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   font-weight: 700;
   color: #f5d0fe;
 }
@@ -2098,7 +2464,7 @@ body.shell-mode .phone-screen {
   background: linear-gradient(90deg, var(--gold), #e879f9);
 }
 .ja-hint {
-  font-size: 10.2px;
+  font-size: calc(10.2px * var(--text-scale, 1));
   color: var(--muted);
   line-height: 1.35;
 }
@@ -2138,7 +2504,7 @@ body.shell-mode .phone-screen {
 }
 .ride-style-tag {
   font-family: var(--mono);
-  font-size: 8.4px;
+  font-size: calc(8.4px * var(--text-scale, 1));
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -2163,12 +2529,12 @@ body.shell-mode .phone-screen {
   gap: 8px;
 }
 .ra-role {
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   color: var(--muted);
   margin-top: 1px;
 }
 .ra-quote {
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   font-style: italic;
   color: #e2e8f0;
   padding: 5px 8px;
@@ -2186,7 +2552,7 @@ body.shell-mode .phone-screen {
   align-items: center;
   justify-content: space-between;
   font-family: var(--mono);
-  font-size: 9.8px;
+  font-size: calc(9.8px * var(--text-scale, 1));
   color: var(--muted);
 }
 .ra-mood-top strong {
@@ -2199,7 +2565,7 @@ body.shell-mode .phone-screen {
 .veh-bar-fill.ride-sat.mid { background: var(--amber); }
 .veh-bar-fill.ride-sat.low { background: var(--red); }
 .rc-quote {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--text-scale, 1));
   font-style: italic;
   color: #cbd5e1;
   white-space: nowrap;
@@ -2233,7 +2599,7 @@ body.shell-mode .phone-screen {
 .jlb-msg {
   flex: 1;
   min-width: 0;
-  font-size: 9.8px;
+  font-size: calc(9.8px * var(--text-scale, 1));
   line-height: 1.3;
   color: #fde68a;
   font-weight: 600;
@@ -2244,7 +2610,7 @@ body.shell-mode .phone-screen {
   border: 1px solid rgba(253, 230, 138, 0.55);
   background: rgba(245, 158, 11, 0.24);
   color: #fef3c7;
-  font-size: 9.8px;
+  font-size: calc(9.8px * var(--text-scale, 1));
   font-weight: 800;
   cursor: pointer;
   flex-shrink: 0;
@@ -2264,7 +2630,7 @@ body.shell-mode .phone-screen {
 }
 .jc-mult {
   font-family: var(--mono);
-  font-size: 8.6px;
+  font-size: calc(8.6px * var(--text-scale, 1));
   font-weight: 800;
   padding: 1px 4px;
   border-radius: 4px;
@@ -2314,7 +2680,7 @@ body.shell-mode .phone-screen {
   gap: 6px;
 }
 .gc-model {
-  font-size: 11.8px;
+  font-size: calc(11.8px * var(--text-scale, 1));
   font-weight: 700;
   color: #fff;
   white-space: nowrap;
@@ -2323,7 +2689,7 @@ body.shell-mode .phone-screen {
 }
 .gc-chip {
   font-family: var(--mono);
-  font-size: 8.4px;
+  font-size: calc(8.4px * var(--text-scale, 1));
   font-weight: 800;
   letter-spacing: 0.05em;
   padding: 2px 6px;
@@ -2342,7 +2708,7 @@ body.shell-mode .phone-screen {
 }
 .gc-meta {
   font-family: var(--mono);
-  font-size: 9.6px;
+  font-size: calc(9.6px * var(--text-scale, 1));
   color: var(--muted);
 }
 .gc-meta > span:first-child {
@@ -2379,7 +2745,7 @@ body.shell-mode .phone-screen {
   background: transparent;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9.4px;
+  font-size: calc(9.4px * var(--text-scale, 1));
   font-weight: 800;
   cursor: pointer;
 }
@@ -2405,13 +2771,13 @@ body.shell-mode .phone-screen {
 }
 .gcc-kicker {
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: calc(8px * var(--text-scale, 1));
   font-weight: 800;
   letter-spacing: 0.08em;
   color: #7dd3fc;
 }
 .gcc-name {
-  font-size: 11.2px;
+  font-size: calc(11.2px * var(--text-scale, 1));
   font-weight: 700;
   color: #fff;
   white-space: nowrap;
@@ -2419,7 +2785,7 @@ body.shell-mode .phone-screen {
   text-overflow: ellipsis;
 }
 .gcc-sub {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--text-scale, 1));
   color: var(--muted);
 }
 .gcc-tiers {
@@ -2434,7 +2800,7 @@ body.shell-mode .phone-screen {
   background: rgba(30, 58, 138, 0.36);
   color: #e0f2fe;
   font-family: var(--mono);
-  font-size: 8.2px;
+  font-size: calc(8.2px * var(--text-scale, 1));
   font-weight: 800;
   line-height: 1.2;
   cursor: pointer;
@@ -2476,12 +2842,12 @@ body.shell-mode .phone-screen {
 }
 .gar-starter-intro strong {
   display: block;
-  font-size: 11.8px;
+  font-size: calc(11.8px * var(--text-scale, 1));
   color: #bbf7d0;
   margin-bottom: 2px;
 }
 .gar-starter-intro p {
-  font-size: 9.8px;
+  font-size: calc(9.8px * var(--text-scale, 1));
   color: #cbd5e1;
   line-height: 1.35;
 }
@@ -2525,7 +2891,7 @@ body.shell-mode .phone-screen {
 }
 .gar-tier-tag {
   font-family: var(--mono);
-  font-size: 8.2px;
+  font-size: calc(8.2px * var(--text-scale, 1));
   font-weight: 800;
   padding: 1.5px 5px;
   border-radius: 5px;
@@ -2539,13 +2905,13 @@ body.shell-mode .phone-screen {
 .gar-tier-tag.gt { background: rgba(239, 68, 68, 0.24); color: #fca5a5; }
 .gar-mult {
   font-family: var(--mono);
-  font-size: 8.4px;
+  font-size: calc(8.4px * var(--text-scale, 1));
   font-weight: 700;
   color: #cbd5e1;
 }
 .gar-driving-tag {
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: calc(8px * var(--text-scale, 1));
   font-weight: 800;
   padding: 1.5px 5px;
   border-radius: 99px;
@@ -2555,7 +2921,7 @@ body.shell-mode .phone-screen {
 }
 .gar-price {
   font-family: var(--mono);
-  font-size: 11.4px;
+  font-size: calc(11.4px * var(--text-scale, 1));
   font-weight: 800;
   color: var(--gold);
   flex-shrink: 0;
@@ -2564,7 +2930,7 @@ body.shell-mode .phone-screen {
   color: #86efac;
 }
 .gar-name {
-  font-size: 11.6px;
+  font-size: calc(11.6px * var(--text-scale, 1));
   font-weight: 700;
   color: #fff;
   white-space: nowrap;
@@ -2579,7 +2945,7 @@ body.shell-mode .phone-screen {
 }
 .gar-stat {
   font-family: var(--mono);
-  font-size: 9.2px;
+  font-size: calc(9.2px * var(--text-scale, 1));
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -2598,7 +2964,7 @@ body.shell-mode .phone-screen {
   background: rgba(255, 255, 255, 0.08);
   color: #e2e8f0;
   font-family: var(--mono);
-  font-size: 9.2px;
+  font-size: calc(9.2px * var(--text-scale, 1));
   font-weight: 800;
   cursor: pointer;
 }
@@ -2628,7 +2994,7 @@ body.shell-mode .phone-screen {
 }
 .gar-owned-pill {
   font-family: var(--mono);
-  font-size: 8.6px;
+  font-size: calc(8.6px * var(--text-scale, 1));
   font-weight: 800;
   padding: 3px 7px;
   border-radius: 7px;
@@ -2638,7 +3004,7 @@ body.shell-mode .phone-screen {
 }
 .gar-pi-pill {
   font-family: var(--mono);
-  font-size: 8.1px;
+  font-size: calc(8.1px * var(--text-scale, 1));
   font-weight: 800;
   padding: 1.5px 5px;
   border-radius: 5px;
@@ -2657,11 +3023,11 @@ body.shell-mode .phone-screen {
   justify-content: space-between;
   gap: 6px;
   font-family: var(--mono);
-  font-size: 9.2px;
+  font-size: calc(9.2px * var(--text-scale, 1));
   color: #cbd5e1;
 }
 .gar-spec-chev {
-  font-size: 8.6px;
+  font-size: calc(8.6px * var(--text-scale, 1));
   color: #7dd3fc;
   opacity: 0.82;
   flex-shrink: 0;
@@ -2705,7 +3071,7 @@ body.shell-mode .phone-screen {
 }
 .gd-cat {
   font-family: var(--mono);
-  font-size: 9.2px;
+  font-size: calc(9.2px * var(--text-scale, 1));
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -2719,14 +3085,14 @@ body.shell-mode .phone-screen {
 }
 .gd-title-txt { min-width: 0; flex: 1; }
 .gd-make {
-  font-size: 9.6px;
+  font-size: calc(9.6px * var(--text-scale, 1));
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: #7dd3fc;
 }
 .gd-name {
-  font-size: 15px;
+  font-size: calc(15px * var(--text-scale, 1));
   font-weight: 800;
   line-height: 1.18;
   color: #ffffff;
@@ -2757,7 +3123,7 @@ body.shell-mode .phone-screen {
 }
 .gd-pi-val {
   font-family: var(--mono);
-  font-size: 24px;
+  font-size: calc(24px * var(--chrome-text-scale, 1));
   font-weight: 800;
   line-height: 1;
   color: #f8fafc;
@@ -2767,7 +3133,7 @@ body.shell-mode .phone-screen {
 }
 .gd-pi-lbl {
   font-family: var(--mono);
-  font-size: 8.2px;
+  font-size: calc(8.2px * var(--text-scale, 1));
   font-weight: 800;
   letter-spacing: 0.07em;
   color: var(--muted);
@@ -2782,13 +3148,13 @@ body.shell-mode .phone-screen {
   background: rgba(56, 189, 248, 0.14);
   color: #bae6fd;
   font-family: var(--mono);
-  font-size: 8.2px;
+  font-size: calc(8.2px * var(--text-scale, 1));
   font-weight: 700;
   cursor: pointer;
 }
 .gd-mult-pill {
   font-family: var(--mono);
-  font-size: 9.4px;
+  font-size: calc(9.4px * var(--text-scale, 1));
   font-weight: 800;
   padding: 2px 7px;
   border-radius: 99px;
@@ -2824,7 +3190,7 @@ body.shell-mode .phone-screen {
   background: rgba(5, 9, 16, 0.9);
   color: #ffffff;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   font-weight: 700;
   user-select: text;
 }
@@ -2848,20 +3214,20 @@ body.shell-mode .phone-screen {
 }
 .gd-cell span {
   font-family: var(--mono);
-  font-size: 8.2px;
+  font-size: calc(8.2px * var(--text-scale, 1));
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--muted);
 }
 .gd-cell strong {
   font-family: var(--mono);
-  font-size: 12.6px;
+  font-size: calc(12.6px * var(--text-scale, 1));
   font-weight: 800;
   color: #f8fafc;
 }
 .gd-cell small {
   font-family: var(--mono);
-  font-size: 8.6px;
+  font-size: calc(8.6px * var(--text-scale, 1));
   color: var(--muted);
 }
 .gd-rows {
@@ -2878,12 +3244,12 @@ body.shell-mode .phone-screen {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 10.2px;
+  font-size: calc(10.2px * var(--text-scale, 1));
 }
 .gd-row span { color: var(--muted); }
 .gd-row strong {
   font-family: var(--mono);
-  font-size: 10.2px;
+  font-size: calc(10.2px * var(--text-scale, 1));
   color: #f1f5f9;
   text-align: right;
 }
@@ -2891,7 +3257,7 @@ body.shell-mode .phone-screen {
 .gd-row strong.gold { color: var(--gold); }
 .gd-row strong.warn { color: #fde68a; }
 .gd-note {
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   line-height: 1.35;
   color: var(--muted);
 }
@@ -2906,7 +3272,7 @@ body.shell-mode .phone-screen {
   flex: 1;
   padding: 9px 10px;
   border-radius: 10px;
-  font-size: 10.8px;
+  font-size: calc(10.8px * var(--text-scale, 1));
   text-align: center;
 }
 .gd-actions .gar-act-btn.unaffordable {
@@ -2918,7 +3284,7 @@ body.shell-mode .phone-screen {
   border-radius: 10px;
   text-align: center;
   font-family: var(--mono);
-  font-size: 9.6px;
+  font-size: calc(9.6px * var(--text-scale, 1));
   font-weight: 700;
   background: rgba(34, 197, 94, 0.14);
   border: 1px solid rgba(34, 197, 94, 0.36);
@@ -2932,13 +3298,13 @@ body.shell-mode .phone-screen {
   border-radius: 16px;
   padding: 18px 16px;
   margin-top: 10px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   color: #cbd5e1;
   line-height: 1.5;
 }
 .stub-amount {
   font-family: var(--mono);
-  font-size: 28px;
+  font-size: calc(28px * var(--chrome-text-scale, 1));
   font-weight: 700;
   color: var(--gold);
   margin-bottom: 10px;
@@ -2947,7 +3313,7 @@ body.shell-mode .phone-screen {
   margin-top: 6px;
   padding-left: 18px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--text-scale, 1));
 }
 
 /* --- Settings --- */
@@ -2969,7 +3335,7 @@ body.shell-mode .phone-screen {
   border: 1px solid var(--glass-border);
   background: var(--glass);
   color: var(--text);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--text-scale, 1));
 }
 .set-row { cursor: pointer; }
 .set-row.accent { border-color: rgba(244, 200, 58, 0.45); color: var(--gold); }
@@ -3005,7 +3371,7 @@ body.shell-mode .phone-screen {
   color: #ffffff;
 }
 .set-info strong, .set-row strong {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   font-family: var(--mono);
   color: var(--accent);
 }
@@ -3015,7 +3381,7 @@ body.shell-mode .phone-screen {
   padding: 9px 11px;
   border-radius: 12px;
   background: rgba(10, 14, 22, 0.65);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--text-scale, 1));
   color: var(--muted);
   line-height: 1.6;
 }
@@ -3061,7 +3427,7 @@ body.shell-mode .phone-screen {
 .mode-strip {
   text-align: center;
   font-family: var(--mono);
-  font-size: 8.8px;
+  font-size: calc(8.8px * var(--chrome-text-scale, 1));
   letter-spacing: 0.06em;
   color: var(--muted);
   padding: 2px 8px;
@@ -3094,7 +3460,7 @@ body.shell-mode .phone-screen {
 }
 .ride-cd-hint {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   color: #fcd34d;
   text-align: right;
   margin: -2px 2px 4px;
@@ -3146,7 +3512,7 @@ body.shell-mode .phone-screen {
   gap: 8px;
 }
 .txl-status {
-  font-size: 12.2px;
+  font-size: calc(12.2px * var(--text-scale, 1));
   font-weight: 800;
   color: #fecaca;
   letter-spacing: 0.01em;
@@ -3156,7 +3522,7 @@ body.shell-mode .phone-screen {
 }
 .txl-sub {
   font-family: var(--mono);
-  font-size: 9.2px;
+  font-size: calc(9.2px * var(--text-scale, 1));
   color: var(--muted);
   margin-top: 1px;
 }
@@ -3166,7 +3532,7 @@ body.shell-mode .phone-screen {
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.08);
   color: #f8fafc;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--text-scale, 1));
   font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
@@ -3192,14 +3558,14 @@ body.shell-mode .phone-screen {
   box-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
 }
 .txl-rules {
-  font-size: 9.1px;
+  font-size: calc(9.1px * var(--text-scale, 1));
   line-height: 1.38;
   color: #cbd5e1;
   opacity: 0.85;
 }
 .taxi-lap-pill {
   font-family: var(--mono);
-  font-size: 9.2px;
+  font-size: calc(9.2px * var(--text-scale, 1));
   font-weight: 700;
   padding: 6px 9px;
   border-radius: 10px;
@@ -3223,7 +3589,7 @@ body.shell-mode .phone-screen {
 }
 .taxi-style-tag {
   font-family: var(--mono);
-  font-size: 8.6px;
+  font-size: calc(8.6px * var(--text-scale, 1));
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -3266,17 +3632,17 @@ body.shell-mode .phone-screen {
   justify-content: space-between;
   align-items: baseline;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   color: #fca5a5;
   font-weight: 700;
 }
 .ta-tel-row strong {
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   color: #f8fafc;
   font-variant-numeric: tabular-nums;
 }
 .ta-gate-lbl {
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   color: #e2e8f0;
   margin-top: 2px;
 }
@@ -3300,7 +3666,7 @@ body.shell-mode .phone-screen {
 }
 .lap-log-sep {
   font-family: var(--mono);
-  font-size: 8.6px;
+  font-size: calc(8.6px * var(--text-scale, 1));
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -3348,7 +3714,7 @@ body.shell-mode .phone-screen {
   border-radius: 999px;
   background: #ef4444;
   color: #fff;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--text-scale, 1));
   font-weight: 800;
   line-height: 17px;
   text-align: center;
@@ -3396,7 +3762,7 @@ body.shell-mode .phone-screen {
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   letter-spacing: 0.03em;
   flex-shrink: 0;
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -3405,7 +3771,7 @@ body.shell-mode .phone-screen {
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
 }
 .msg-row-body {
   flex: 1;
@@ -3418,17 +3784,17 @@ body.shell-mode .phone-screen {
   gap: 6px;
 }
 .msg-row-top strong {
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--text-scale, 1));
   font-weight: 700;
   color: #f8fafc;
 }
 .msg-row-role {
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   color: var(--muted);
   margin-top: 1px;
 }
 .msg-row-preview {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   color: #cbd5e1;
   margin-top: 4px;
   white-space: nowrap;
@@ -3447,7 +3813,7 @@ body.shell-mode .phone-screen {
   border-radius: 999px;
   background: #38bdf8;
   color: #06131f;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--text-scale, 1));
   font-weight: 800;
   line-height: 16px;
   text-align: center;
@@ -3455,7 +3821,7 @@ body.shell-mode .phone-screen {
 .msg-q-pill {
   padding: 2px 6px;
   border-radius: 999px;
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   font-weight: 700;
   font-family: var(--mono);
   background: rgba(251, 191, 36, 0.16);
@@ -3487,7 +3853,7 @@ body.shell-mode .phone-screen {
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: #f8fafc;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   font-weight: 700;
   cursor: pointer;
 }
@@ -3497,11 +3863,11 @@ body.shell-mode .phone-screen {
   min-width: 0;
 }
 .msg-thread-title strong {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   color: #f8fafc;
 }
 .msg-thread-title span {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--text-scale, 1));
   color: var(--muted);
 }
 .msg-bubbles {
@@ -3515,7 +3881,7 @@ body.shell-mode .phone-screen {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #e2e8f0;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--text-scale, 1));
   line-height: 1.42;
 }
 .msg-bubble.unread {
@@ -3524,7 +3890,7 @@ body.shell-mode .phone-screen {
 }
 .msg-bubble-meta {
   font-family: var(--mono);
-  font-size: 8.8px;
+  font-size: calc(8.8px * var(--text-scale, 1));
   color: var(--muted);
   margin-top: 4px;
 }
@@ -3552,18 +3918,18 @@ body.shell-mode .phone-screen {
   gap: 8px;
 }
 .mqc-title {
-  font-size: 12.2px;
+  font-size: calc(12.2px * var(--text-scale, 1));
   font-weight: 800;
   color: #f8fafc;
 }
 .mqc-pay {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   font-weight: 800;
   color: #4ade80;
 }
 .mqc-brief {
-  font-size: 10.6px;
+  font-size: calc(10.6px * var(--text-scale, 1));
   line-height: 1.38;
   color: #cbd5e1;
 }
@@ -3575,7 +3941,7 @@ body.shell-mode .phone-screen {
 .mqc-chip {
   padding: 2px 6px;
   border-radius: 999px;
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   font-weight: 700;
   font-family: var(--mono);
   background: rgba(255, 255, 255, 0.08);
@@ -3592,7 +3958,7 @@ body.shell-mode .phone-screen {
   border: 1px solid rgba(56, 189, 248, 0.55);
   background: linear-gradient(135deg, #0284c7, #0369a1);
   color: #fff;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   font-weight: 700;
   cursor: pointer;
 }
@@ -3612,7 +3978,7 @@ body.shell-mode .phone-screen {
 }
 .qa-brief {
   margin: 0;
-  font-size: 10.8px;
+  font-size: calc(10.8px * var(--text-scale, 1));
   line-height: 1.38;
   color: #cbd5e1;
 }
@@ -3628,7 +3994,7 @@ body.shell-mode .phone-screen {
   padding: 4px 7px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.04);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--text-scale, 1));
   color: var(--muted);
 }
 .qa-stop.cur {
@@ -3699,7 +4065,7 @@ body.shell-mode .phone-screen {
   flex: 1;
 }
 .cpm-title {
-  font-size: 11.4px;
+  font-size: calc(11.4px * var(--text-scale, 1));
   font-weight: 800;
   color: #f8fafc;
   white-space: nowrap;
@@ -3708,7 +4074,7 @@ body.shell-mode .phone-screen {
 }
 .cpm-sub {
   font-family: var(--mono);
-  font-size: 8.8px;
+  font-size: calc(8.8px * var(--text-scale, 1));
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -3728,7 +4094,7 @@ body.shell-mode .phone-screen {
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.08);
   color: #f8fafc;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3758,7 +4124,7 @@ body.shell-mode .phone-screen {
   border: none;
   background: rgba(255, 255, 255, 0.08);
   color: #e2e8f0;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--text-scale, 1));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3776,7 +4142,7 @@ body.shell-mode .phone-screen {
 }
 .kb-note {
   margin-bottom: 10px;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
 }
 .kb-grid {
   display: grid;
@@ -3791,7 +4157,7 @@ body.shell-mode .phone-screen {
   background: rgba(255, 255, 255, 0.06);
   color: #e2e8f0;
   font-family: var(--mono);
-  font-size: 9.8px;
+  font-size: calc(9.8px * var(--text-scale, 1));
   font-weight: 700;
   cursor: pointer;
   display: flex;
@@ -3813,7 +4179,7 @@ body.shell-mode .phone-screen {
   color: #bae6fd;
 }
 .kb-sub {
-  font-size: 7.4px;
+  font-size: calc(7.4px * var(--text-scale, 1));
   font-weight: 600;
   letter-spacing: 0.04em;
   opacity: 0.85;
@@ -3828,7 +4194,7 @@ body.shell-mode .phone-screen {
   background: rgba(244, 200, 58, 0.14);
   color: #fde68a;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   font-weight: 700;
   letter-spacing: 0.04em;
   cursor: pointer;
@@ -3858,7 +4224,7 @@ body.shell-mode .phone-screen {
 }
 .ob-kicker {
   font-family: var(--mono);
-  font-size: 8.6px;
+  font-size: calc(8.6px * var(--text-scale, 1));
   font-weight: 800;
   letter-spacing: 0.08em;
   color: #7dd3fc;
@@ -3870,7 +4236,7 @@ body.shell-mode .phone-screen {
   border: none;
   background: rgba(255, 255, 255, 0.08);
   color: #94a3b8;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   cursor: pointer;
 }
 .ob-step {
@@ -3882,7 +4248,7 @@ body.shell-mode .phone-screen {
   border: 1px solid rgba(255, 255, 255, 0.07);
   background: rgba(255, 255, 255, 0.04);
   color: #e2e8f0;
-  font-size: 10.2px;
+  font-size: calc(10.2px * var(--text-scale, 1));
   text-align: left;
   cursor: pointer;
 }
@@ -3901,7 +4267,7 @@ body.shell-mode .phone-screen {
   background: rgba(56, 189, 248, 0.24);
   color: #bae6fd;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   font-weight: 800;
   display: inline-flex;
   align-items: center;
@@ -3924,13 +4290,13 @@ body.shell-mode .phone-screen {
   border: 1px solid rgba(244, 200, 58, 0.34);
   background: rgba(244, 200, 58, 0.1);
   color: #f8fafc;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   font-weight: 700;
   cursor: pointer;
 }
 .veh-profile-btn strong {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   color: #fde68a;
 }
 
@@ -3958,7 +4324,7 @@ body.shell-mode .phone-screen {
   border-radius: 12px;
   background: linear-gradient(145deg, #f59e0b, #b45309);
   color: #fffbeb;
-  font-size: 19px;
+  font-size: calc(19px * var(--text-scale, 1));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3967,17 +4333,17 @@ body.shell-mode .phone-screen {
 }
 .prof-rank-kicker {
   font-family: var(--mono);
-  font-size: 8.4px;
+  font-size: calc(8.4px * var(--text-scale, 1));
   letter-spacing: 0.08em;
   color: #fcd34d;
 }
 .prof-rank-title {
-  font-size: 15px;
+  font-size: calc(15px * var(--text-scale, 1));
   font-weight: 800;
   color: #ffffff;
 }
 .prof-rank-sub {
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   color: var(--muted);
 }
 .veh-bar-fill.prof-prog {
@@ -3985,7 +4351,7 @@ body.shell-mode .phone-screen {
 }
 .prof-rank-req {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   color: #cbd5e1;
 }
 
@@ -4006,20 +4372,20 @@ body.shell-mode .phone-screen {
   gap: 2px;
 }
 .prof-cell span {
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 .prof-cell strong {
   font-family: var(--mono);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--text-scale, 1));
   font-weight: 800;
   color: #f8fafc;
 }
 .prof-cell small {
   font-family: var(--mono);
-  font-size: 8.6px;
+  font-size: calc(8.6px * var(--text-scale, 1));
   color: #94a3b8;
 }
 
@@ -4037,7 +4403,7 @@ body.shell-mode .phone-screen {
   border-radius: 10px;
   background: rgba(12, 18, 28, 0.68);
   border: 1px solid rgba(255, 255, 255, 0.07);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--text-scale, 1));
   color: var(--muted);
 }
 .prof-tier-row.done {
@@ -4053,7 +4419,7 @@ body.shell-mode .phone-screen {
 }
 .prof-tier-req {
   font-family: var(--mono);
-  font-size: 8.8px;
+  font-size: calc(8.8px * var(--text-scale, 1));
   opacity: 0.82;
 }
 
@@ -4071,12 +4437,12 @@ body.shell-mode .phone-screen {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11.4px;
+  font-size: calc(11.4px * var(--text-scale, 1));
   font-weight: 600;
   color: var(--text);
 }
 .set-slider-top strong {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   font-family: var(--mono);
   color: var(--accent);
 }
@@ -4087,7 +4453,7 @@ body.shell-mode .phone-screen {
   background: linear-gradient(90deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.14));
   border: 1px solid rgba(52, 211, 153, 0.45);
   font-family: var(--mono);
-  font-size: 9.4px;
+  font-size: calc(9.4px * var(--text-scale, 1));
   font-weight: 700;
   color: #a7f3d0;
   display: flex;
@@ -4124,7 +4490,7 @@ body.shell-mode .phone-screen {
 
 .cp-status-pill {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   letter-spacing: 0.05em;
 }
 .cp-status-pill.live {
@@ -4173,7 +4539,7 @@ body.shell-mode .phone-screen {
 }
 .cp-freq-badge {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--text-scale, 1));
   font-weight: 800;
   padding: 2px 7px;
   border-radius: 99px;
@@ -4184,7 +4550,7 @@ body.shell-mode .phone-screen {
 }
 .cp-loc-badge {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -4197,7 +4563,7 @@ body.shell-mode .phone-screen {
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.06);
   color: #cbd5e1;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -4232,7 +4598,7 @@ body.shell-mode .phone-screen {
   flex: 1;
 }
 .cp-now-name {
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--text-scale, 1));
   font-weight: 800;
   color: #ffffff;
   white-space: nowrap;
@@ -4240,7 +4606,7 @@ body.shell-mode .phone-screen {
   text-overflow: ellipsis;
 }
 .cp-now-sub {
-  font-size: 10.2px;
+  font-size: calc(10.2px * var(--text-scale, 1));
   color: #94a3b8;
   white-space: nowrap;
   overflow: hidden;
@@ -4258,7 +4624,7 @@ body.shell-mode .phone-screen {
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.08);
   color: #f8fafc;
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale, 1));
   font-weight: 700;
   cursor: pointer;
 }
@@ -4284,7 +4650,7 @@ body.shell-mode .phone-screen {
   border: none;
   background: rgba(255, 255, 255, 0.07);
   color: #e2e8f0;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--text-scale, 1));
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -4296,7 +4662,7 @@ body.shell-mode .phone-screen {
 }
 .cp-vol-pct {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--text-scale, 1));
   color: var(--muted);
   width: 30px;
   text-align: right;
@@ -4315,7 +4681,7 @@ body.shell-mode .phone-screen {
   background: rgba(255, 255, 255, 0.06);
   color: #cbd5e1;
   font-family: var(--mono);
-  font-size: 8.8px;
+  font-size: calc(8.8px * var(--text-scale, 1));
   cursor: pointer;
 }
 .cp-autopause-btn.on {
@@ -4324,7 +4690,7 @@ body.shell-mode .phone-screen {
 }
 .cp-gps-chip {
   font-family: var(--mono);
-  font-size: 8.8px;
+  font-size: calc(8.8px * var(--text-scale, 1));
   color: #94a3b8;
   white-space: nowrap;
   overflow: hidden;
@@ -4348,7 +4714,7 @@ body.shell-mode .phone-screen {
   padding: 6px 2px;
   background: transparent;
   color: var(--muted);
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   font-weight: 700;
   cursor: pointer;
 }
@@ -4371,7 +4737,7 @@ body.shell-mode .phone-screen {
 }
 .cp-subbar-lbl {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   color: #cbd5e1;
   white-space: nowrap;
   overflow: hidden;
@@ -4383,7 +4749,7 @@ body.shell-mode .phone-screen {
   border: 1px solid rgba(56, 189, 248, 0.48);
   background: rgba(56, 189, 248, 0.18);
   color: #e0f2fe;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--text-scale, 1));
   font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
@@ -4408,7 +4774,7 @@ body.shell-mode .phone-screen {
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(10, 15, 24, 0.85);
   color: #f8fafc;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   outline: none;
 }
 .cp-input:focus {
@@ -4420,7 +4786,7 @@ body.shell-mode .phone-screen {
   border: 1px solid rgba(56, 189, 248, 0.55);
   background: linear-gradient(135deg, #0284c7, #2563eb);
   color: #ffffff;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--text-scale, 1));
   font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
@@ -4435,7 +4801,7 @@ body.shell-mode .phone-screen {
   gap: 6px;
 }
 .cp-search-hint {
-  font-size: 9.2px;
+  font-size: calc(9.2px * var(--text-scale, 1));
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -4445,7 +4811,7 @@ body.shell-mode .phone-screen {
   background: none;
   border: none;
   color: #7dd3fc;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--text-scale, 1));
   font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
@@ -4503,7 +4869,7 @@ body.shell-mode .phone-screen {
   background: rgba(255, 255, 255, 0.07);
   border-left: 3px solid var(--st-accent, #38bdf8);
   font-family: var(--mono);
-  font-size: 8.6px;
+  font-size: calc(8.6px * var(--text-scale, 1));
   font-weight: 800;
   color: #e2e8f0;
   text-align: center;
@@ -4514,7 +4880,7 @@ body.shell-mode .phone-screen {
   flex: 1;
 }
 .cp-st-name {
-  font-size: 11.2px;
+  font-size: calc(11.2px * var(--text-scale, 1));
   font-weight: 700;
   color: #f8fafc;
   white-space: nowrap;
@@ -4523,7 +4889,7 @@ body.shell-mode .phone-screen {
 }
 .cp-st-sub {
   font-family: var(--mono);
-  font-size: 8.7px;
+  font-size: calc(8.7px * var(--text-scale, 1));
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -4537,7 +4903,7 @@ body.shell-mode .phone-screen {
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.05);
   color: #94a3b8;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--text-scale, 1));
   cursor: pointer;
   flex-shrink: 0;
 }

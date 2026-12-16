@@ -16,8 +16,8 @@ Display compatibility:
     real physical phone or tablet mounted to your sim rig.
 
 Default global hotkeys (customizable live inside Phone -> Settings):
-  F9  — Slide smartphone UP / pocket it down (0% compositing while hidden)
-  F10 — While open, toggle Driving Mode (click-through, zero focus steal)
+  F10   — Slide smartphone UP / pocket it down (0% compositing while hidden)
+  ALT+M — While open, toggle Driving Mode (click-through, zero focus steal)
         vs Mouse Mode (drag map / click buttons; restores ACE focus on exit)
 """
 
@@ -47,11 +47,15 @@ from backend.window_anchor import (
     apply_phone_window_styles,
     compute_phone_geometry,
     enable_dpi_awareness,
+    get_cursor_pos,
+    get_virtual_screen_rect,
+    get_window_rect_xy,
     is_ace_or_overlay_foreground,
     keep_topmost,
     move_phone_window,
     restore_focus_to_window,
     user32,
+    xy_to_custom_pct,
 )
 
 # Must be called before importing/initializing GUI toolkits
@@ -73,12 +77,14 @@ except ImportError as exc:
         "Or run the browser-only dashboard via: python backend\\server.py"
     ) from exc
 
+from backend import APP_VERSION
 from backend.hotkeys import VK_MAP
 from backend.server import EifelCompanionApp
 from backend.telemetry import is_eifel_free_roam
 
 WINDOW_TITLE = "EifelOS_Overlay_Host"
 
+VK_LBUTTON = 0x01  # Left mouse button
 VK_MENU = 0x12  # Alt modifier
 
 # Maps hotkey name -> (primary_vk, require_alt)
@@ -173,12 +179,12 @@ class PhoneOverlayController:
     ) -> None:
         self.app = app
         self.cfg: dict[str, Any] = app.db.get_overlay_config()
-        self.phone_key = (phone_key or str(self.cfg.get("phone_key") or "F9")).upper()
-        self.mouse_key = (mouse_key or str(self.cfg.get("mouse_key") or "F10")).upper()
+        self.phone_key = (phone_key or str(self.cfg.get("phone_key") or "F10")).upper()
+        self.mouse_key = (mouse_key or str(self.cfg.get("mouse_key") or "ALT+M")).upper()
         if self.phone_key not in HOTKEY_SPECS:
-            self.phone_key = "F9"
+            self.phone_key = "F10"
         if self.mouse_key not in HOTKEY_SPECS or self.mouse_key == self.phone_key:
-            self.mouse_key = "F10" if self.phone_key != "F10" else "F9"
+            self.mouse_key = "ALT+M" if self.phone_key != "ALT+M" else "F10"
         self.cfg["phone_key"] = self.phone_key
         self.cfg["mouse_key"] = self.mouse_key
         self.pin_key = pin_key.upper()
@@ -192,6 +198,8 @@ class PhoneOverlayController:
         self.geom: dict[str, Any] = compute_phone_geometry(
             anchor_mode=self.cfg["anchor_mode"],
             scale=self.cfg["scale"],
+            custom_x_pct=self.cfg.get("custom_x_pct"),
+            custom_y_pct=self.cfg.get("custom_y_pct"),
         )
         self.hwnd: int = 0
         self.mode: str = "hidden"  # "hidden" | "peek" | "open"
@@ -244,6 +252,56 @@ class PhoneOverlayController:
     def notify_command(self, cmd: str) -> None:
         self._actions.put(("cmd", cmd))
 
+    def _run_drag_loop(self) -> None:
+        """Smoothly drag the frameless phone overlay at ~125 Hz using native Win32 cursor coords."""
+        if not self.hwnd or self.mode != "open" or not self.mouse_active:
+            return
+        if not (user32.GetAsyncKeyState(VK_LBUTTON) & 0x8000):
+            return
+        c0 = get_cursor_pos()
+        if c0 is None:
+            return
+        w0 = get_window_rect_xy(self.hwnd) or (int(self.geom["x"]), int(self.current_y))
+        cx0, cy0 = c0
+        wx0, wy0 = w0
+        pw = int(self.geom["width"])
+        ph = int(self.geom["height"])
+        vs = get_virtual_screen_rect()
+        min_x = vs.left
+        max_x = max(vs.left, vs.right - pw)
+        min_y = vs.top
+        max_y = max(vs.top, vs.bottom - ph)
+
+        last_x, last_y = wx0, wy0
+        deadline = time.monotonic() + 15.0
+        while not self._stop.is_set() and time.monotonic() < deadline:
+            if not (user32.GetAsyncKeyState(VK_LBUTTON) & 0x8000):
+                break
+            cur = get_cursor_pos()
+            if cur is not None:
+                nx = max(min_x, min(max_x, wx0 + (cur[0] - cx0)))
+                ny = max(min_y, min(max_y, wy0 + (cur[1] - cy0)))
+                if nx != last_x or ny != last_y:
+                    last_x, last_y = nx, ny
+                    self.current_y = ny
+                    move_phone_window(self.hwnd, nx, ny, pw, ph, show=True, activate=False)
+            time.sleep(0.008)
+
+        if abs(last_x - wx0) >= 3 or abs(last_y - wy0) >= 3:
+            xp, yp = xy_to_custom_pct(last_x, last_y, self.geom)
+            saved = self.app.db.set_overlay_config(
+                {"anchor_mode": "custom", "custom_x_pct": xp, "custom_y_pct": yp}
+            )
+            self.cfg.update(saved)
+            self.geom = compute_phone_geometry(
+                anchor_mode="custom",
+                scale=float(self.cfg.get("scale", 1.0)),
+                custom_x_pct=xp,
+                custom_y_pct=yp,
+            )
+            self.current_y = int(self.geom["y_open"])
+            self.app.broadcast_threadsafe({"type": "overlay_state", **self.get_overlay_state()})
+
     def stop(self) -> None:
         self._stop.set()
 
@@ -269,6 +327,8 @@ class PhoneOverlayController:
         new_geom = compute_phone_geometry(
             anchor_mode=self.cfg.get("anchor_mode", "auto"),
             scale=float(self.cfg.get("scale", 1.0)),
+            custom_x_pct=self.cfg.get("custom_x_pct"),
+            custom_y_pct=self.cfg.get("custom_y_pct"),
         )
         size_changed = (
             new_geom["width"] != self.geom["width"]
@@ -611,8 +671,10 @@ class PhoneOverlayController:
                             self.open_phone(allow_auto_mouse=True)
                     elif payload == "mouse_toggle" and self.mode == "open":
                         self._set_mouse_mode(not self.mouse_active)
+                    elif payload == "drag_start":
+                        self._run_drag_loop()
 
-            # 2. Global phone toggle hotkey (default F9)
+            # 2. Global phone toggle hotkey (default F10)
             if self._keys.pressed_spec(self.phone_key, now, 0.35):
                 self._opened_by_prompt = False
                 if self.mode == "open":
@@ -620,7 +682,7 @@ class PhoneOverlayController:
                 else:
                     self.open_phone(allow_auto_mouse=True)
 
-            # 3. Global Driving <-> Mouse mode toggle while open (default F10)
+            # 3. Global Driving <-> Mouse mode toggle while open (default ALT+M)
             if self.mode == "open" and self._keys.pressed_spec(self.mouse_key, now, 0.32):
                 self._set_mouse_mode(not self.mouse_active)
 
@@ -641,10 +703,10 @@ class PhoneOverlayController:
 def parse_args() -> argparse.Namespace:
     key_choices = sorted(HOTKEY_SPECS.keys())
     parser = argparse.ArgumentParser(description="EifelRP — Pull-Up Smartphone Overlay")
-    parser.add_argument("--port", type=int, default=8765, help="Local server port (default: 8765)")
+    parser.add_argument("--port", type=int, default=None, help="Local server port (default: 8765 with automatic fallback)")
     parser.add_argument("--lan", action="store_true", help="Bind 0.0.0.0 so your real phone on Wi-Fi can also open /phone.html")
-    parser.add_argument("--phone-key", default=None, choices=key_choices, help="Override global hotkey to show/hide phone (default: saved setting / F9)")
-    parser.add_argument("--mouse-key", default=None, choices=key_choices, help="Override global hotkey to toggle mouse click mode (default: saved setting / F10)")
+    parser.add_argument("--phone-key", default=None, choices=key_choices, help="Override global hotkey to show/hide phone (default: saved setting / F10)")
+    parser.add_argument("--mouse-key", default=None, choices=key_choices, help="Override global hotkey to toggle mouse click mode (default: saved setting / ALT+M)")
     parser.add_argument("--pin-key", default="NONE", choices=["NONE", *sorted(VK_MAP.keys())], help="Optional global hotkey to instant-pin POI (default: NONE / disabled)")
     parser.add_argument("--start-hidden", action="store_true", help="Start pocketed (press Phone key in-game to slide up)")
     parser.add_argument("--always-show", action="store_true", help="Keep overlay visible even when ACE is not focused")
@@ -654,14 +716,20 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
+    try:
+        ctypes.windll.kernel32.SetConsoleTitleW(f"EifelRP v{APP_VERSION} - Smartphone Overlay")
+    except Exception:
+        pass
     args = parse_args()
     host = "0.0.0.0" if args.lan else "127.0.0.1"
 
     controller_ref: list[PhoneOverlayController] = []
 
+    requested_port = args.port if args.port is not None else 8765
     app = EifelCompanionApp(
         host=host,
-        port=args.port,
+        port=requested_port,
+        allow_port_fallback=args.port is None,
         hz=20.0,
         pin_key=args.pin_key,
         enable_beep=not args.no_beep,
@@ -696,23 +764,37 @@ def main() -> int:
     t_backend = threading.Thread(target=_run_backend, name="eifel-backend", daemon=True)
     t_backend.start()
 
-    if not _wait_for_backend(args.port, timeout_sec=8.0):
-        print(f"[Overlay] ERROR: Backend failed to bind port {args.port}. Is another EifelRP window already running?", flush=True)
+    ready = app.server_ready_event.wait(timeout=8.0)
+    if not ready or app.startup_error:
+        print(
+            f"[Overlay] ERROR: Backend failed to bind port {requested_port}. "
+            "Check if another EifelRP window is open, Windows reserved the port (Hyper-V/WSL), "
+            "or antivirus/firewall is blocking python.exe.",
+            flush=True,
+        )
+        return 1
+
+    actual_port = app.port
+    if not _wait_for_backend(actual_port, timeout_sec=8.0):
+        print(
+            f"[Overlay] ERROR: Backend did not respond on http://127.0.0.1:{actual_port}/api/health.",
+            flush=True,
+        )
         return 1
 
     pin_tag = f" | [{args.pin_key}] Quick-Pin" if args.pin_key != "NONE" else ""
     print(f"  Phone UI  : [{controller.phone_key}] Slide Up/Hide | [{controller.mouse_key}] Mouse/Drive Mode{pin_tag}", flush=True)
     print(f"  Display   : {controller.geom['detected_mode']} (anchor: {controller.cfg['anchor_mode']})", flush=True)
     if args.lan:
-        print(f"  Real Phone: http://{_get_lan_ip()}:{args.port}/phone.html  (same Wi-Fi)", flush=True)
+        print(f"  Real Phone: http://{_get_lan_ip()}:{actual_port}/phone.html  (same Wi-Fi / LAN)", flush=True)
     else:
-        print(f"  Phone URL : http://127.0.0.1:{args.port}/phone.html", flush=True)
+        print(f"  Overlay UI: http://127.0.0.1:{actual_port}/phone.html  (PC only; run --lan for real phone)", flush=True)
     print("=" * 72, flush=True)
 
     g = controller.geom
     window = webview.create_window(
         title=WINDOW_TITLE,
-        url=f"http://127.0.0.1:{args.port}/phone.html?shell=1",
+        url=f"http://127.0.0.1:{actual_port}/phone.html?shell=1",
         width=g["width"],
         height=g["height"],
         x=g["x"],

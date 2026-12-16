@@ -19,6 +19,7 @@ import asyncio
 import math
 from pathlib import Path
 import sys
+import threading
 import time
 from typing import Any
 
@@ -27,6 +28,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from backend import APP_VERSION
 from backend.carplay import (
     CarPlayDirectory,
     DEFAULT_EIFEL_LAT,
@@ -64,6 +66,8 @@ from backend.ws_server import HttpRequest, LocalAppServer, WebSocketClient
 
 TRAIL_MIN_STEP_M = 10.0  # Minimum distance before recording next breadcrumb
 TRAIL_MAX_JUMP_M = 250.0  # Ignore teleports / fast-travel jumps
+DEFAULT_PORT = 8765
+DEFAULT_FALLBACK_PORTS: tuple[int, ...] = (18765, 28765, 38765, 0)
 
 
 class EifelCompanionApp:
@@ -73,7 +77,8 @@ class EifelCompanionApp:
         self,
         *,
         host: str = "127.0.0.1",
-        port: int = 8765,
+        port: int = DEFAULT_PORT,
+        allow_port_fallback: bool = True,
         hz: float = 20.0,
         pin_key: str = "NONE",
         enable_beep: bool = True,
@@ -86,6 +91,9 @@ class EifelCompanionApp:
     ) -> None:
         self.host = host
         self.port = port
+        self.allow_port_fallback = bool(allow_port_fallback)
+        self.server_ready_event = threading.Event()
+        self.startup_error: str | None = None
         self.hz = max(2.0, min(60.0, hz))
         self.pin_key = (pin_key or "NONE").strip().upper()
         self._cli_enable_beep = bool(enable_beep)
@@ -279,6 +287,7 @@ class EifelCompanionApp:
     async def _api_health(self, _req: HttpRequest, _params: dict[str, str]) -> tuple[int, Any]:
         return 200, {
             "ok": True,
+            "version": APP_VERSION,
             "phase": 4,
             "demo_mode": self.demo_mode,
             "pin_key": self.pin_key,
@@ -986,8 +995,8 @@ class EifelCompanionApp:
         if callable(self.on_overlay_config_change):
             self.on_overlay_config_change(cfg)
         hotkeys = {
-            "phone": cfg.get("phone_key", "F9"),
-            "mouse": cfg.get("mouse_key", "F10"),
+            "phone": cfg.get("phone_key", "F10"),
+            "mouse": cfg.get("mouse_key", "ALT+M"),
             "pin": self.pin_key,
         }
         await self.server.broadcast_json({"type": "overlay_state", "overlay": cfg, "hotkeys": hotkeys})
@@ -1481,12 +1490,35 @@ class EifelCompanionApp:
 
     async def run(self) -> None:
         self._loop = asyncio.get_running_loop()
-        await self.server.start()
+        requested_port = self.port
+        fallbacks = DEFAULT_FALLBACK_PORTS if self.allow_port_fallback else ()
+        try:
+            bound_port = await self.server.start(fallback_ports=fallbacks)
+        except OSError as exc:
+            self.startup_error = str(exc)
+            self.server_ready_event.set()
+            print(f"[Server] ERROR: Could not bind local port {requested_port}: {exc}", flush=True)
+            print(
+                "[Server] Tip: Check if another EifelRP window is open, try '--port 18765', "
+                "or allow python.exe in Windows Firewall / antivirus.",
+                flush=True,
+            )
+            return
+
+        self.port = bound_port
+        self.server_ready_event.set()
+
         mode_tag = "DEMO MODE (synthetic Eifel drive)" if self.demo_mode else "LIVE ACE 0.10 (read-only)"
         print("=" * 72, flush=True)
-        print(f"  EIFELRP — Companion Server ({mode_tag})", flush=True)
+        print(f"  EIFELRP v{APP_VERSION} — Companion Server ({mode_tag})", flush=True)
+        if bound_port != requested_port:
+            print(
+                f"  Notice    : Port {requested_port} was busy or reserved by Windows — using port {bound_port}",
+                flush=True,
+            )
         print(f"  Dashboard : http://{self.host}:{self.port}/", flush=True)
         print(f"  Overlay   : http://{self.host}:{self.port}/?overlay=1", flush=True)
+        print(f"  Phone Web : http://{self.host}:{self.port}/phone.html", flush=True)
         if self.hotkey is not None:
             print(f"  Pin Hotkey: [{self.pin_key}] (works globally while driving in ACE)", flush=True)
         print(f"  POIs      : {len(self._cached_pois)} loaded" + (f" (+{self._seeded_poi_count} ACE starter presets seeded)" if self._seeded_poi_count else ""), flush=True)
@@ -1524,7 +1556,7 @@ class EifelCompanionApp:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="EifelRP — Companion & Map Server")
     parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
-    parser.add_argument("--port", type=int, default=8765, help="HTTP/WebSocket port (default: 8765)")
+    parser.add_argument("--port", type=int, default=None, help="Local server port (default: 8765 with automatic fallback)")
     parser.add_argument("--hz", type=float, default=20.0, help="Telemetry stream rate in Hz (default: 20)")
     parser.add_argument(
         "--pin-key",
@@ -1542,10 +1574,17 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            ctypes.windll.kernel32.SetConsoleTitleW(f"EifelRP v{APP_VERSION} - Companion Server")
+        except Exception:
+            pass
     args = parse_args()
     app = EifelCompanionApp(
         host=args.host,
-        port=args.port,
+        port=args.port if args.port is not None else DEFAULT_PORT,
+        allow_port_fallback=args.port is None,
         hz=args.hz,
         pin_key=args.pin_key,
         enable_beep=not args.no_beep,

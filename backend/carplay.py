@@ -19,9 +19,10 @@ from urllib.error import URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+from backend import APP_VERSION
 from backend.seed_pois import EIFEL_REF_LAT, EARTH_RADIUS, ORIGIN_LAT, ORIGIN_LON
 
-USER_AGENT = "EifelRP/0.1.0 (+https://github.com/stralec/EifelRP)"
+USER_AGENT = f"EifelRP/{APP_VERSION} (+https://github.com/stralec/EifelRP)"
 _LAST_NOMINATIM_TS = 0.0
 _NOMINATIM_MIN_GAP_SEC = 1.15
 DEFAULT_EIFEL_LAT = 50.34648  # Touristenfahrten / Devil's Diner

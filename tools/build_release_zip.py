@@ -25,6 +25,11 @@ import sys
 import zipfile
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+from backend import APP_VERSION
+
+DEFAULT_VERSION_TAG = f"v{APP_VERSION}"
 
 # Always excluded regardless of .gitignore edits
 HARD_EXCLUDED_DIRS = {".git", "__pycache__", ".venv", "venv", "env", "dist", "build", ".vscode", ".idea"}
@@ -74,10 +79,10 @@ def _is_ignored(rel: str, patterns: list[str]) -> bool:
     return ignored
 
 
-def build_release_zip(version: str = "v0.1.0", out_dir: Path | None = None) -> Path:
+def build_release_zip(version: str = DEFAULT_VERSION_TAG, out_dir: Path | None = None) -> Path:
     ver = version.strip()
     if not ver:
-        ver = "v0.1.0"
+        ver = DEFAULT_VERSION_TAG
     patterns = _load_gitignore(REPO_ROOT)
 
     files: list[tuple[Path, str]] = []
@@ -104,6 +109,8 @@ def build_release_zip(version: str = "v0.1.0", out_dir: Path | None = None) -> P
                 raise RuntimeError(f"Blocked release: non-ASCII byte found in Windows batch file {rel}")
             if b"\n" in raw.replace(b"\r\n", b""):
                 raise RuntimeError(f"Blocked release: Unix LF line ending found in Windows batch file {rel} (must be CRLF)")
+        if fp.suffix.lower() in (".ogg", ".mp3", ".wav", ".png", ".jpg", ".jpeg", ".webp", ".ico"):
+            continue
         text = fp.read_text(encoding="utf-8", errors="ignore")
         low = text.lower()
         for bad in FORBIDDEN_STRINGS:
@@ -131,7 +138,7 @@ def build_release_zip(version: str = "v0.1.0", out_dir: Path | None = None) -> P
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Package a clean EifelRP release ZIP.")
-    parser.add_argument("--version", default="v0.1.0", help="Version tag for the archive filename (default: v0.1.0)")
+    parser.add_argument("--version", default=DEFAULT_VERSION_TAG, help=f"Version tag for the archive filename (default: {DEFAULT_VERSION_TAG})")
     args = parser.parse_args()
     build_release_zip(version=args.version)
     return 0

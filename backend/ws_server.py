@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import base64
 from dataclasses import dataclass
+import errno
 import hashlib
 import json
 import mimetypes
@@ -192,8 +193,31 @@ class LocalAppServer:
                 return handler, params
         return None
 
-    async def start(self) -> None:
-        self._server = await asyncio.start_server(self._handle_client, self.host, self.port)
+    async def start(self, fallback_ports: tuple[int, ...] = ()) -> int:
+        candidates: list[int] = [int(self.port)]
+        for p in fallback_ports:
+            pi = int(p)
+            if pi not in candidates:
+                candidates.append(pi)
+
+        last_exc: OSError | None = None
+        for idx, cand in enumerate(candidates):
+            try:
+                self._server = await asyncio.start_server(self._handle_client, self.host, cand)
+                sock = self._server.sockets[0] if self._server.sockets else None
+                self.port = int(sock.getsockname()[1]) if sock is not None else cand
+                return self.port
+            except OSError as exc:
+                last_exc = exc
+                winerr = getattr(exc, "winerror", None)
+                retryable = (
+                    exc.errno in (errno.EACCES, errno.EADDRINUSE)
+                    or winerr in (10013, 10048)
+                )
+                if not retryable or idx == len(candidates) - 1:
+                    raise
+        assert last_exc is not None
+        raise last_exc
 
     async def stop(self) -> None:
         for client in list(self.clients):
@@ -354,6 +378,8 @@ class LocalAppServer:
             return
 
         ctype, _ = mimetypes.guess_type(str(target))
+        if target.suffix.lower() == ".ogg":
+            ctype = "audio/ogg"
         if not ctype:
             ctype = "application/octet-stream"
         if ctype.startswith("text/") or ctype in ("application/javascript", "application/json"):

@@ -22,8 +22,13 @@ from typing import Any
 import urllib.error
 import urllib.request
 
+try:
+    from backend import APP_VERSION
+except ImportError:
+    APP_VERSION = "0.1.1"
+
 TILEJSON_URL = "https://tiles.openfreemap.org/planet"
-USER_AGENT = "EifelRP/0.1.0 (+https://github.com/stralec/EifelRP)"
+USER_AGENT = f"EifelRP/{APP_VERSION} (+https://github.com/stralec/EifelRP)"
 
 # Wide ~490 km² coverage around Nürburgring & Eifel so even zoomed-out portrait
 # views show seamless roads, forests, and villages with no abrupt map cutoff.

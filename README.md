@@ -11,7 +11,7 @@ An external, strictly **read-only** smartphone overlay companion and career RP l
 ### Pull-Up Smartphone Overlay (`EifelOS`)
 - Frameless Windows Edge WebView2 smartphone overlay that slides up over **Fullscreen, Borderless, Windowed, and Triple-Screen** setups.
 - Automatically activates only inside **Eifel Free Roam** and hides cleanly on Alt+Tab, main menus, replays, or other game modes.
-- Opens ready for mouse clicks by default (**Auto-Mouse on Open**), with `F10` to switch into click-through Driving Mode while keeping the map visible — plus live **Phone Scale** & **Opacity** sliders, customizable in-app keybinds, selectable **Speed-Trap Sounds** (*Radar Detector*, *OEM Gong*, *Police Siren*), a first-launch **Quick-Start Checklist**, and a **Driver Profile & Career Rank** screen.
+- Opens ready for mouse clicks by default (**Auto-Mouse on Open**), anchored at **Bottom-Left** so it never covers ACE's default bottom-right gauges (`F10` to show/hide, `ALT+M` to toggle click-through Driving Mode) — plus live **Phone Scale** & **Opacity** sliders, customizable in-app keybinds, selectable **Speed-Trap Sound** (*Radar Detector*, *Police Siren*, or *Off*), **GPS Voice (beta)**, a first-launch **Quick-Start Checklist**, and a **Driver Profile & Career Rank** screen.
 - Optional `--lan` mode lets you open `EifelOS` on a real smartphone or tablet mounted to your sim rig.
 
 ### Live GPS Maps & Turn-by-Turn Routing
@@ -44,7 +44,7 @@ An external, strictly **read-only** smartphone overlay companion and career RP l
 ### EifelOS FM Radio
 - **11 Local Eifel / Nürburgring FM Presets** (including **Radio Nürburgring @ RPR1. 87.7 FM**, SWR3, RPR1. Koblenz, SWR1 RP, bigFM, Rockland Radio, Radio Euskirchen, Antenne Koblenz, 1LIVE, WDR 2, and Deutschlandfunk) annotated with live GPS distance from your car.
 - **GPS Local Station Discovery & Global Search:** Discover live stations around your car's GPS position, search any real-world city, ZIP code, station name, or genre, save favorites, or add custom `https://` stream URLs.
-- Includes a **Home Screen mini-player & separate volume slider**, keeps streaming when the phone is pocketed (`F9`), and automatically pauses/resumes when Alt-Tabbing or leaving Free Roam (toggleable).
+- Includes a **Home Screen mini-player & separate volume slider**, keeps streaming when the phone is pocketed (`F10`), and automatically pauses/resumes when Alt-Tabbing or leaving Free Roam (toggleable).
 
 ---
 
@@ -87,16 +87,17 @@ You can place the `EifelRP` folder **anywhere** on your PC (e.g. `C:\Games\Eifel
 
 | Input | Action |
 | :--- | :--- |
-| **`F9`** *(customizable in Settings)* | Slide smartphone **Up / Pocket Down** (opens clickable by default; FM Radio keeps playing while pocketed) |
-| **`F10`** *(customizable in Settings)* | Toggle **Driving Mode** (click-through) ↔ **Mouse Mode** (click, drag map, type search) |
-| **Settings → Auto-Mouse on Open** | Enabled by default for 1-key mouse use (`F9` opens clickable, `F9` again hides & restores ACE focus) |
+| **`F10`** *(customizable in Settings)* | Slide smartphone **Up / Pocket Down** (opens clickable by default; FM Radio keeps playing while pocketed) |
+| **`ALT+M`** *(customizable in Settings)* | Toggle **Driving Mode** (click-through) ↔ **Mouse Mode** (click, drag map, type search) |
+| **Settings → Auto-Mouse on Open** | Enabled by default for 1-key mouse use (`F10` opens clickable, `F10` again hides & restores ACE focus) |
+| **`Drag` Phone Top Bar** | Click & drag the top status bar to move the phone anywhere on screen (saves automatically; reset anytime via Settings → Screen Anchor) |
 | **`Right-Click` on Phone Map** | Set a turn-by-turn GPS waypoint anywhere on the Eifel map |
 | **`--pin-key F8`** *(optional CLI flag)* | Enable global quick-pin hotkey to drop custom POIs at your car's exact coordinates |
 
 Additional CLI flags for `backend/overlay.py`:
-- `--phone-key F9` / `--mouse-key F10` — Override saved keybinds (`F6`–`F12`, `INSERT`, `HOME`, `END`, `PGUP`, `PGDN`, `PAUSE`, `ALT+P`, `ALT+M`, `ALT+O`)
+- `--phone-key F10` / `--mouse-key ALT+M` — Override saved keybinds (`F6`–`F12`, `INSERT`, `HOME`, `END`, `PGUP`, `PGDN`, `PAUSE`, `ALT+P`, `ALT+M`, `ALT+O`)
 - `--port 8765` — Change local server port
-- `--start-hidden` — Launch pocketed (press `F9` when ready)
+- `--start-hidden` — Launch pocketed (press `F10` when ready)
 - `--always-show` — Keep overlay visible even when ACE isn't focused
 
 ---
@@ -141,6 +142,7 @@ EifelRP/
 - **Map Vectors & Geocoding:** [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (`© OpenStreetMap`) via [OpenFreeMap](https://openfreemap.org/), [Photon](https://photon.komoot.io/), and Nominatim.
 - **Aerial / Satellite Imagery:** 20 cm Digital Orthophotos (`rp_dop20`) © GeoBasis-DE / [LVermGeo Rheinland-Pfalz](https://www.lvermgeo.rlp.de/), licensed under [Data Licence Germany – Attribution 2.0 (`dl-de/by-2-0`)](https://www.govdata.de/dl-de/by-2-0).
 - **Global Radio Directory:** [Radio Browser](https://www.radio-browser.info/) open community API, plus unmodified public streams from regional German broadcasters.
+- **GPS Voice Packs:** Offline natural Female & Male turn-by-turn voice clips synthesized using [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0 License).
 
 ## Disclaimer
 

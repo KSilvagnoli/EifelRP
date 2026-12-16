@@ -39,19 +39,25 @@ OVERLAY_HOTKEY_CHOICES: tuple[str, ...] = (
     "ALT+P", "ALT+M", "ALT+O",
 )
 
-ALERT_SOUND_STYLES: tuple[str, ...] = ("radar", "gong", "siren")
+ALERT_SOUND_STYLES: tuple[str, ...] = ("radar", "siren", "off")
 
 DEFAULT_OVERLAY_CONFIG: dict[str, Any] = {
-    "anchor_mode": "auto",  # auto (center third on triples), full_right, full_left, monitor:N
+    "anchor_mode": "auto",  # auto (Bottom-Left; center third on triples), full_left, full_right, custom, monitor:N
+    "custom_x_pct": None,
+    "custom_y_pct": None,
     "scale": 1.0,
+    "text_scale": 1.0,
     "opacity": 0.98,
     "arrow_nav": False,
-    "phone_key": "F9",
-    "mouse_key": "F10",
+    "phone_key": "F10",
+    "mouse_key": "ALT+M",
     "auto_mouse_on_open": True,
     "sound_alerts": True,
     "alert_sound": "radar",
     "alert_volume": 0.75,
+    "gps_voice": True,
+    "gps_voice_volume": 0.85,
+    "gps_voice_name": "female",
     "onboarding_dismissed": False,
 }
 
@@ -661,18 +667,45 @@ class EifelDatabase:
         else:
             cfg["mouse_key"] = str(cfg["mouse_key"]).upper()
         if cfg["phone_key"] == cfg["mouse_key"]:
-            cfg["mouse_key"] = "F10" if cfg["phone_key"] != "F10" else "F9"
+            cfg["mouse_key"] = "ALT+M" if cfg["phone_key"] != "ALT+M" else "F10"
+        for k_pct in ("custom_x_pct", "custom_y_pct"):
+            raw_p = cfg.get(k_pct)
+            if raw_p is None:
+                cfg[k_pct] = None
+            else:
+                try:
+                    cfg[k_pct] = round(max(-4.0, min(5.0, float(raw_p))), 4)
+                except (TypeError, ValueError):
+                    cfg[k_pct] = None
+        if cfg.get("anchor_mode") == "custom" and (cfg["custom_x_pct"] is None or cfg["custom_y_pct"] is None):
+            cfg["anchor_mode"] = "auto"
+        try:
+            cfg["text_scale"] = round(max(0.85, min(1.45, float(cfg.get("text_scale", 1.0)))), 2)
+        except (TypeError, ValueError):
+            cfg["text_scale"] = DEFAULT_OVERLAY_CONFIG["text_scale"]
         cfg["auto_mouse_on_open"] = bool(cfg.get("auto_mouse_on_open", True))
         cfg["arrow_nav"] = False
         cfg["sound_alerts"] = bool(cfg.get("sound_alerts", True))
-        if str(cfg.get("alert_sound") or "").lower() not in ALERT_SOUND_STYLES:
+        raw_style = str(cfg.get("alert_sound") or "").lower()
+        if raw_style not in ALERT_SOUND_STYLES:
             cfg["alert_sound"] = DEFAULT_OVERLAY_CONFIG["alert_sound"]
         else:
-            cfg["alert_sound"] = str(cfg["alert_sound"]).lower()
+            cfg["alert_sound"] = raw_style
+        # Preserve legacy mute preference from older builds with a separate Sound Alerts toggle
+        if not cfg["sound_alerts"] and cfg["alert_sound"] != "off":
+            cfg["alert_sound"] = "off"
+        cfg["sound_alerts"] = cfg["alert_sound"] != "off"
         try:
             cfg["alert_volume"] = round(max(0.0, min(1.0, float(cfg.get("alert_volume", 0.75)))), 2)
         except (TypeError, ValueError):
             cfg["alert_volume"] = DEFAULT_OVERLAY_CONFIG["alert_volume"]
+        cfg["gps_voice"] = bool(cfg.get("gps_voice", True))
+        try:
+            cfg["gps_voice_volume"] = round(max(0.0, min(1.0, float(cfg.get("gps_voice_volume", 0.85)))), 2)
+        except (TypeError, ValueError):
+            cfg["gps_voice_volume"] = DEFAULT_OVERLAY_CONFIG["gps_voice_volume"]
+        vname = str(cfg.get("gps_voice_name") or "female").strip().lower()
+        cfg["gps_voice_name"] = "male" if vname in ("male", "system_male") else "female"
         cfg["onboarding_dismissed"] = bool(cfg.get("onboarding_dismissed", False))
         return cfg
 
@@ -682,26 +715,53 @@ class EifelDatabase:
         prev_mouse = cfg["mouse_key"]
         if "anchor_mode" in updates:
             mode = str(updates["anchor_mode"]).strip()
-            if mode in ("auto", "full_right", "full_left") or (
+            if mode in ("auto", "full_right", "full_left", "custom") or (
                 mode.startswith("monitor:") and mode.split(":", 1)[1].isdigit()
             ):
                 cfg["anchor_mode"] = mode
+        for k_pct in ("custom_x_pct", "custom_y_pct"):
+            if k_pct in updates:
+                raw_p = updates[k_pct]
+                if raw_p is None:
+                    cfg[k_pct] = None
+                else:
+                    try:
+                        cfg[k_pct] = round(max(-4.0, min(5.0, float(raw_p))), 4)
+                    except (TypeError, ValueError):
+                        pass
+        if cfg.get("anchor_mode") == "custom" and (cfg.get("custom_x_pct") is None or cfg.get("custom_y_pct") is None):
+            cfg["anchor_mode"] = "auto"
         if "scale" in updates:
             cfg["scale"] = round(max(0.7, min(1.4, float(updates["scale"]))), 2)
+        if "text_scale" in updates:
+            cfg["text_scale"] = round(max(0.85, min(1.45, float(updates["text_scale"]))), 2)
         if "opacity" in updates:
             cfg["opacity"] = round(max(0.45, min(1.0, float(updates["opacity"]))), 2)
         if "arrow_nav" in updates:
             cfg["arrow_nav"] = bool(updates["arrow_nav"])
         if "auto_mouse_on_open" in updates:
             cfg["auto_mouse_on_open"] = bool(updates["auto_mouse_on_open"])
-        if "sound_alerts" in updates:
-            cfg["sound_alerts"] = bool(updates["sound_alerts"])
         if "alert_sound" in updates:
             style = str(updates["alert_sound"]).strip().lower()
             if style in ALERT_SOUND_STYLES:
                 cfg["alert_sound"] = style
+                cfg["sound_alerts"] = style != "off"
+        elif "sound_alerts" in updates:
+            en = bool(updates["sound_alerts"])
+            cfg["sound_alerts"] = en
+            if not en:
+                cfg["alert_sound"] = "off"
+            elif cfg["alert_sound"] == "off":
+                cfg["alert_sound"] = DEFAULT_OVERLAY_CONFIG["alert_sound"]
         if "alert_volume" in updates:
             cfg["alert_volume"] = round(max(0.0, min(1.0, float(updates["alert_volume"]))), 2)
+        if "gps_voice" in updates:
+            cfg["gps_voice"] = bool(updates["gps_voice"])
+        if "gps_voice_volume" in updates:
+            cfg["gps_voice_volume"] = round(max(0.0, min(1.0, float(updates["gps_voice_volume"]))), 2)
+        if "gps_voice_name" in updates:
+            vname = str(updates["gps_voice_name"] or "female").strip().lower()
+            cfg["gps_voice_name"] = "male" if vname in ("male", "system_male") else "female"
         if "onboarding_dismissed" in updates:
             cfg["onboarding_dismissed"] = bool(updates["onboarding_dismissed"])
 

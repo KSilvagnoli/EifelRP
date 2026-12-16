@@ -163,10 +163,16 @@ user32.SetForegroundWindow.restype = wintypes.BOOL
 
 GA_ROOT = 2
 GA_ROOTOWNER = 3
+SM_XVIRTUALSCREEN = 76
+SM_YVIRTUALSCREEN = 77
+SM_CXVIRTUALSCREEN = 78
+SM_CYVIRTUALSCREEN = 79
 user32.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
 user32.FindWindowW.restype = wintypes.HWND
 user32.GetSystemMetrics.argtypes = [ctypes.c_int]
 user32.GetSystemMetrics.restype = ctypes.c_int
+user32.GetCursorPos.argtypes = [ctypes.POINTER(POINT)]
+user32.GetCursorPos.restype = wintypes.BOOL
 
 gdi32.CreateRoundRectRgn.argtypes = [
     ctypes.c_int,
@@ -372,9 +378,48 @@ def find_ace_window() -> tuple[int | None, ScreenRect | None, str]:
     return best_hwnd, best_rect, mode
 
 
+def get_virtual_screen_rect() -> ScreenRect:
+    vw = int(user32.GetSystemMetrics(SM_CXVIRTUALSCREEN))
+    vh = int(user32.GetSystemMetrics(SM_CYVIRTUALSCREEN))
+    if vw > 100 and vh > 100:
+        vx = int(user32.GetSystemMetrics(SM_XVIRTUALSCREEN))
+        vy = int(user32.GetSystemMetrics(SM_YVIRTUALSCREEN))
+        return ScreenRect(vx, vy, vx + vw, vy + vh)
+    return get_primary_monitor_rect()
+
+
+def get_cursor_pos() -> tuple[int, int] | None:
+    pt = POINT()
+    if user32.GetCursorPos(ctypes.byref(pt)):
+        return int(pt.x), int(pt.y)
+    return None
+
+
+def get_window_rect_xy(hwnd: int) -> tuple[int, int] | None:
+    if not hwnd or not user32.IsWindow(hwnd):
+        return None
+    rc = RECT()
+    if user32.GetWindowRect(hwnd, ctypes.byref(rc)):
+        return int(rc.left), int(rc.top)
+    return None
+
+
+def xy_to_custom_pct(x: int, y: int, geom: dict[str, Any]) -> tuple[float, float]:
+    tl, tt, tr, tb = geom.get("target_rect", (0, 0, 1920, 1080))
+    pw = int(geom.get("width", 360))
+    ph = int(geom.get("height", 720))
+    avail_w = max(1, (int(tr) - int(tl)) - pw)
+    avail_h = max(1, (int(tb) - int(tt)) - ph)
+    xp = round(max(-4.0, min(5.0, (int(x) - int(tl)) / avail_w)), 4)
+    yp = round(max(-4.0, min(5.0, (int(y) - int(tt)) / avail_h)), 4)
+    return xp, yp
+
+
 def compute_phone_geometry(
     anchor_mode: str = "auto",
     scale: float = 1.0,
+    custom_x_pct: float | None = None,
+    custom_y_pct: float | None = None,
 ) -> dict[str, Any]:
     """
     Compute exact physical pixel size and open/peek/hidden positions for the
@@ -392,7 +437,7 @@ def compute_phone_geometry(
                 target = ScreenRect(m["left"], m["top"], m["right"], m["bottom"])
         except ValueError:
             pass
-    elif anchor_mode == "auto" and target.aspect >= 3.2:
+    elif anchor_mode in ("auto", "custom") and target.aspect >= 3.2:
         # Automatically clamp onto the center screen on Nvidia Surround / Eyefinity triples
         third = target.width // 3
         target = ScreenRect(target.left + third, target.top, target.left + third * 2, target.bottom)
@@ -406,18 +451,35 @@ def compute_phone_geometry(
     corner_radius = max(28, int(round(phone_w * 0.132)))
     peek_visible = max(78, int(round(phone_h * 0.145)))
 
-    if anchor_mode == "full_left":
-        x = target.left + margin_x
-    else:
+    slide_bottom = target.bottom
+    if anchor_mode == "custom" and custom_x_pct is not None and custom_y_pct is not None:
+        avail_w = max(1, target.width - phone_w)
+        avail_h = max(1, target.height - phone_h)
+        raw_x = int(round(target.left + float(custom_x_pct) * avail_w))
+        raw_y = int(round(target.top + float(custom_y_pct) * avail_h))
+        vs = get_virtual_screen_rect()
+        x = max(vs.left, min(vs.right - phone_w, raw_x))
+        y_open = max(vs.top, min(vs.bottom - phone_h, raw_y))
+        cx = x + phone_w // 2
+        cy = y_open + phone_h // 2
+        for m in monitors:
+            if m["left"] <= cx < m["right"] and m["top"] <= cy < m["bottom"]:
+                slide_bottom = int(m["bottom"])
+                break
+    elif anchor_mode == "full_right":
         x = target.right - phone_w - margin_x
+        y_open = target.bottom - phone_h - margin_y
+    else:
+        x = target.left + margin_x
+        y_open = target.bottom - phone_h - margin_y
 
-    y_open = target.bottom - phone_h - margin_y
-    y_peek = target.bottom - peek_visible
-    y_hidden = target.bottom + 24
+    y_peek = slide_bottom - peek_visible
+    y_hidden = slide_bottom + 24
 
     return {
         "ace_hwnd": ace_hwnd,
         "detected_mode": detected_mode,
+        "target_rect": (int(target.left), int(target.top), int(target.right), int(target.bottom)),
         "x": int(x),
         "width": int(phone_w),
         "height": int(phone_h),

@@ -3,3 +3,5 @@
 # Windows batch files must always use CRLF so cmd.exe parses them reliably across all locales
 *.bat text eol=crlf
 *.cmd text eol=crlf
+# Bundled GPS neural audio clips
+*.ogg binary
