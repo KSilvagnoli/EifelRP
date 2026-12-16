@@ -47,6 +47,7 @@ DEFAULT_OVERLAY_CONFIG: dict[str, Any] = {
     "custom_y_pct": None,
     "scale": 1.0,
     "text_scale": 1.0,
+    "ingame_route": False,  # write the active route to a file an in-game map mod can read
     "opacity": 0.98,
     "arrow_nav": False,
     "phone_key": "F10",
@@ -683,6 +684,7 @@ class EifelDatabase:
             cfg["text_scale"] = round(max(0.85, min(1.45, float(cfg.get("text_scale", 1.0)))), 2)
         except (TypeError, ValueError):
             cfg["text_scale"] = DEFAULT_OVERLAY_CONFIG["text_scale"]
+        cfg["ingame_route"] = bool(cfg.get("ingame_route", False))
         cfg["auto_mouse_on_open"] = bool(cfg.get("auto_mouse_on_open", True))
         cfg["arrow_nav"] = False
         cfg["sound_alerts"] = bool(cfg.get("sound_alerts", True))
@@ -739,6 +741,8 @@ class EifelDatabase:
             cfg["opacity"] = round(max(0.45, min(1.0, float(updates["opacity"]))), 2)
         if "arrow_nav" in updates:
             cfg["arrow_nav"] = bool(updates["arrow_nav"])
+        if "ingame_route" in updates:
+            cfg["ingame_route"] = bool(updates["ingame_route"])
         if "auto_mouse_on_open" in updates:
             cfg["auto_mouse_on_open"] = bool(updates["auto_mouse_on_open"])
         if "alert_sound" in updates:

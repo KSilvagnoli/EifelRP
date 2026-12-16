@@ -42,6 +42,7 @@ from backend.database import EifelDatabase, POI_CATEGORIES
 from backend.economy import EconomyEngine
 from backend.eifel_vectors import BUILTIN_PLACES, fetch_and_cache_eifel_vectors
 from backend.garage import GarageEngine
+from backend.ingame_nav import IngameNavLink
 from backend.messages import MessagesEngine
 from backend.hotkeys import (
     GlobalHotkeyWatcher,
@@ -145,6 +146,7 @@ class EifelCompanionApp:
             current_car_tier=str(init_cur.get("tier") or "starter"),
         )
         self.carplay_dir = CarPlayDirectory()
+        self.ingame_nav = IngameNavLink()
 
         # Quick-pin defaults used when pressing the global hotkey in-game
         self.quick_pin_config: dict[str, Any] = {
@@ -232,6 +234,7 @@ class EifelCompanionApp:
         self.server.add_route("GET", "/api/map/vectors", self._api_get_map_vectors)
         self.server.add_route("POST", "/api/map/vectors/refresh", self._api_refresh_map_vectors)
         self.server.add_route("GET", "/api/nav/route", self._api_nav_route)
+        self.server.add_route("POST", "/api/nav/ingame", self._api_nav_ingame)
         self.server.add_route("GET", "/api/trail", self._api_get_trail)
         self.server.add_route("DELETE", "/api/trail", self._api_clear_trail)
 
@@ -991,6 +994,7 @@ class EifelCompanionApp:
     async def _api_set_overlay_config(self, req: HttpRequest, _params: dict[str, str]) -> tuple[int, Any]:
         body = req.json()
         cfg = self.db.set_overlay_config(body)
+        await asyncio.to_thread(self.ingame_nav.set_enabled, cfg["ingame_route"])
         self.enable_beep = self._cli_enable_beep and bool(cfg.get("sound_alerts", True))
         if callable(self.on_overlay_config_change):
             self.on_overlay_config_change(cfg)
@@ -1089,6 +1093,14 @@ class EifelCompanionApp:
             self.router.route, sx, sz, tx, tz, heading=heading, speed_kmh=speed_kmh
         )
         return 200, result
+
+    async def _api_nav_ingame(self, req: HttpRequest, _params: dict[str, str]) -> tuple[int, Any]:
+        body = req.json()
+        try:
+            shown = await asyncio.to_thread(self.ingame_nav.set_route, body.get("waypoint"))
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError("waypoint needs numeric x and z, or null.") from exc
+        return 200, {"ok": True, "shown": shown}
 
     async def _api_get_trail(self, req: HttpRequest, _params: dict[str, str]) -> tuple[int, Any]:
         track = req.query.get("track", [None])[0]
@@ -1528,6 +1540,7 @@ class EifelCompanionApp:
         print("  Press Ctrl+C to stop.", flush=True)
         print("=" * 72, flush=True)
 
+        await asyncio.to_thread(self.ingame_nav.set_enabled, self.db.get_overlay_config()["ingame_route"])
         telemetry_task = asyncio.create_task(self._telemetry_loop())
         hotkey_task = asyncio.create_task(self.hotkey.run()) if self.hotkey is not None else None
         if not self.vectors_path.is_file():
@@ -1545,6 +1558,7 @@ class EifelCompanionApp:
                 hotkey_task.cancel()
                 tasks.append(hotkey_task)
             await asyncio.gather(*tasks, return_exceptions=True)
+            await asyncio.to_thread(self.ingame_nav.close)
             await self.server.stop()
             self.reader.close()
             self.db.close()

@@ -28,6 +28,7 @@ const state = {
     anchor_mode: "auto",
     scale: 1.0,
     text_scale: 1.0,
+    ingame_route: false,
     opacity: 0.98,
     arrow_nav: false,
     phone_key: "F10",
@@ -2176,6 +2177,27 @@ async function fetchWaypointRoute(isRecalc = false) {
     updateMapBottomCard();
     updateGpsNavBanner();
   }
+}
+
+// Hands the phone's route to a map mod in the game (Settings > In-Game Map Route). A job keeps its
+// key while the phone refreshes it, so a route cancelled in the game stays cancelled until the
+// next stop.
+let ingameNavKey = null;
+let ingameNavBusy = false;
+
+function syncIngameNav() {
+  const wp = state.overlayCfg.ingame_route ? state.waypoint : null;
+  const key = wp ? wp.jobKey || wp : null;
+  if (key === ingameNavKey || ingameNavBusy) return;
+  ingameNavKey = key;
+  ingameNavBusy = true;
+  apiReq("POST", "/api/nav/ingame", {
+    waypoint: wp ? { x: wp.x, z: wp.z, name: wp.name || "" } : null,
+  })
+    .catch(() => {})
+    .finally(() => {
+      ingameNavBusy = false;
+    });
 }
 
 function setWaypoint(wp, notify = true) {
@@ -4864,6 +4886,7 @@ function updateSettingsUI() {
   if (opSl && document.activeElement !== opSl) opSl.value = String(opPct);
   document.getElementById("set-phone-key-val").textContent = `${hk.phone || c.phone_key || "F10"} ›`;
   document.getElementById("set-mouse-key-val").textContent = `${hk.mouse || c.mouse_key || "ALT+M"} ›`;
+  document.getElementById("set-ingame-route-val").textContent = c.ingame_route ? "ON" : "OFF";
   document.getElementById("set-automouse-val").textContent = c.auto_mouse_on_open !== false ? "ON" : "OFF";
   const effAlertStyle = c.sound_alerts === false ? "off" : c.alert_sound || "radar";
   const soundLbl = ALERT_SOUND_LABELS[effAlertStyle] || ALERT_SOUND_LABELS.radar;
@@ -5305,6 +5328,12 @@ async function applyKeybindChoice(chosenKey) {
   }
 }
 
+document.getElementById("set-ingame-route-btn").addEventListener("click", async () => {
+  const next = !Boolean(state.overlayCfg.ingame_route);
+  state.overlayCfg.ingame_route = next;
+  updateSettingsUI();
+  await apiReq("POST", "/api/config/overlay", { ingame_route: next }).catch(() => {});
+});
 document.getElementById("set-phone-key-btn").addEventListener("click", () => openKeybindModal("phone"));
 document.getElementById("set-mouse-key-btn").addEventListener("click", () => openKeybindModal("mouse"));
 document.getElementById("kbm-cancel-btn").addEventListener("click", closeKeybindModal);
@@ -6910,6 +6939,7 @@ function updateDynamicIsland() {
 
 function applyTelemetry(t) {
   state.telemetry = t;
+  syncIngameNav();
   const dot = document.getElementById("di-dot");
   const diText = document.getElementById("di-text");
   dot.classList.remove("live", "pause", "off");

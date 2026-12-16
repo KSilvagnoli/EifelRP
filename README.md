@@ -92,6 +92,7 @@ You can place the `EifelRP` folder **anywhere** on your PC (e.g. `C:\Games\Eifel
 | **Settings → Auto-Mouse on Open** | Enabled by default for 1-key mouse use (`F10` opens clickable, `F10` again hides & restores ACE focus) |
 | **`Drag` Phone Top Bar** | Click & drag the top status bar to move the phone anywhere on screen (saves automatically; reset anytime via Settings → Screen Anchor) |
 | **`Right-Click` on Phone Map** | Set a turn-by-turn GPS waypoint anywhere on the Eifel map |
+| **Settings → In-Game Map Route** | Off by default. Writes the active route to `mods/uiresources/eifelrp/route.json` so a map mod in the game can show it (format: `backend/ingame_nav.py`) |
 | **`--pin-key F8`** *(optional CLI flag)* | Enable global quick-pin hotkey to drop custom POIs at your car's exact coordinates |
 
 Additional CLI flags for `backend/overlay.py`:
