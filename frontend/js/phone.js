@@ -5122,6 +5122,20 @@ if (isShell) {
   document.getElementById("phone-chassis")?.addEventListener("pointerdown", (ev) => {
     if (ev.target === ev.currentTarget) startPhoneDrag(ev);
   });
+
+  // Ctrl + drag works from anywhere on the phone, over buttons and the map alike. The overlay
+  // host watches for it and moves the window; here the press just must not press anything.
+  let ctrlDragging = false;
+  const swallow = (ev) => {
+    if (ev.type === "pointerdown") ctrlDragging = ev.ctrlKey && ev.button === 0;
+    if (!ctrlDragging) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    if (ev.type === "click") ctrlDragging = false;
+  };
+  for (const type of ["pointerdown", "mousedown", "pointermove", "mousemove", "pointerup", "mouseup", "click"]) {
+    window.addEventListener(type, swallow, true);
+  }
 }
 document.getElementById("pm-center").addEventListener("click", recenterMap);
 document.getElementById("pm-recenter-pill").addEventListener("click", recenterMap);

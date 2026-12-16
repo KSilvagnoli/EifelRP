@@ -91,6 +91,7 @@ You can place the `EifelRP` folder **anywhere** on your PC (e.g. `C:\Games\Eifel
 | **`ALT+M`** *(customizable in Settings)* | Toggle **Driving Mode** (click-through) ↔ **Mouse Mode** (click, drag map, type search) |
 | **Settings → Auto-Mouse on Open** | Enabled by default for 1-key mouse use (`F10` opens clickable, `F10` again hides & restores ACE focus) |
 | **`Drag` Phone Top Bar** | Click & drag the top status bar to move the phone anywhere on screen (saves automatically; reset anytime via Settings → Screen Anchor) |
+| **`Ctrl` + `Drag`** | Move the phone by grabbing it anywhere, over buttons and the map alike; also works in Driving Mode |
 | **`Right-Click` on Phone Map** | Set a turn-by-turn GPS waypoint anywhere on the Eifel map |
 | **`--pin-key F8`** *(optional CLI flag)* | Enable global quick-pin hotkey to drop custom POIs at your car's exact coordinates |
 

@@ -85,6 +85,7 @@ from backend.telemetry import is_eifel_free_roam
 WINDOW_TITLE = "EifelOS_Overlay_Host"
 
 VK_LBUTTON = 0x01  # Left mouse button
+VK_CONTROL = 0x11  # Ctrl: hold and drag anywhere on the phone to move it
 VK_MENU = 0x12  # Alt modifier
 
 # Maps hotkey name -> (primary_vk, require_alt)
@@ -214,6 +215,7 @@ class PhoneOverlayController:
         self._actions: queue.Queue[tuple[str, Any]] = queue.Queue()
         self._stop = threading.Event()
         self._keys = _EdgeKeyTracker()
+        self._lbutton_was_down = False
 
     # --- Thread-safe hooks called by EifelCompanionApp ---
     def get_overlay_state(self) -> dict[str, Any]:
@@ -252,9 +254,27 @@ class PhoneOverlayController:
     def notify_command(self, cmd: str) -> None:
         self._actions.put(("cmd", cmd))
 
-    def _run_drag_loop(self) -> None:
+    def _ctrl_drag_started(self) -> bool:
+        """True once, when the left button goes down on the phone while Ctrl is held."""
+        down = bool(user32.GetAsyncKeyState(VK_LBUTTON) & 0x8000)
+        fresh = down and not self._lbutton_was_down
+        self._lbutton_was_down = down
+        if not fresh or self.mode != "open" or not self.hwnd:
+            return False
+        if not (user32.GetAsyncKeyState(VK_CONTROL) & 0x8000):
+            return False
+        cur = get_cursor_pos()
+        if cur is None:
+            return False
+        x, y = get_window_rect_xy(self.hwnd) or (int(self.geom["x"]), int(self.current_y))
+        return (
+            x <= cur[0] < x + int(self.geom["width"])
+            and y <= cur[1] < y + int(self.geom["height"])
+        )
+
+    def _run_drag_loop(self, *, any_mode: bool = False) -> None:
         """Smoothly drag the frameless phone overlay at ~125 Hz using native Win32 cursor coords."""
-        if not self.hwnd or self.mode != "open" or not self.mouse_active:
+        if not self.hwnd or self.mode != "open" or not (self.mouse_active or any_mode):
             return
         if not (user32.GetAsyncKeyState(VK_LBUTTON) & 0x8000):
             return
@@ -685,6 +705,11 @@ class PhoneOverlayController:
             # 3. Global Driving <-> Mouse mode toggle while open (default ALT+M)
             if self.mode == "open" and self._keys.pressed_spec(self.mouse_key, now, 0.32):
                 self._set_mouse_mode(not self.mouse_active)
+
+            # 3b. Ctrl + drag anywhere on the phone (Mouse or Driving Mode)
+            if self._ctrl_drag_started():
+                self._run_drag_loop(any_mode=True)
+                self._lbutton_was_down = True
 
             # 4. Auto-retract peek notification once timer expires
             if self.mode == "peek" and now >= self.peek_until:
